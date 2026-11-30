@@ -79,6 +79,12 @@ const page = location.pathname.split('/').pop() || 'index.html';
       svg(x.icon) + '<span>' + x.name + '</span></a>';
   }).join('') + '</div>';
   document.body.appendChild(n);
+  // The item for the page you are on must not reload it: on the calculator that
+  // threw people back to the first step.
+  n.querySelectorAll('a.on').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    try{ scrollTo({ top: 0, behavior: 'smooth' }); }catch(err){ scrollTo(0, 0); }
+  }));
 })();
 
 (function onScroll(){
