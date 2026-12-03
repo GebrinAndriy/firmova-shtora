@@ -780,12 +780,16 @@ return { sendLead, applySettings, fabricBg, msgLink, msgHref, goMessenger, rende
       '</span>' +
       '<div class="ck-body">' +
         '<b>Трохи про cookie</b>' +
-        '<p>Необхідні — щоб сайт працював. Аналітику вмикаємо лише з вашої згоди, ' +
+        '<p class="ck-long">Необхідні — щоб сайт працював. Аналітику вмикаємо лише з вашої згоди, ' +
         'щоб бачити, що покращити. <a href="/umovy.html#privacy">Докладніше</a>.</p>' +
+        '<p class="ck-short">Аналітика — лише з вашої згоди. ' +
+        '<a href="/umovy.html#privacy">Докладніше</a></p>' +
       '</div>' +
       '<div class="ck-btns">' +
-        '<button type="button" class="ck-no">Тільки необхідні</button>' +
-        '<button type="button" class="ck-yes">Прийняти все</button>' +
+        '<button type="button" class="ck-no"><span class="ck-l">Тільки необхідні</span>' +
+          '<span class="ck-s">Відхилити</span></button>' +
+        '<button type="button" class="ck-yes"><span class="ck-l">Прийняти все</span>' +
+          '<span class="ck-s">Прийняти</span></button>' +
       '</div>';
     document.body.appendChild(вузол);
     вузол.querySelector('.ck-yes').onclick = () => обрати('all');
@@ -839,14 +843,19 @@ return { sendLead, applySettings, fabricBg, msgLink, msgHref, goMessenger, rende
   'html[data-theme="dark"] .ck-yes{color:#2A1A0C}' +
   '@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ck-yes{color:#2A1A0C}}' +
 
+  '.ck-short,.ck-s{display:none}' +
+  // Phones: a slim bar at the very bottom, over the bottom menu while it is open. At the
+  // top it covered the calculator's step title and hint; higher up it would cover the
+  // calculator's «Далі» and the first screen's button, which sit just above the menu.
   '@media(max-width:560px){' +
-    '.ck-banner{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;width:auto;' +
-      'grid-template-columns:1fr;gap:8px;padding:11px 12px 10px;border-radius:14px;transform:translateY(-16px)}' +
-    '.ck-banner.on{transform:none}' +
-    '.ck-ic,.ck-body b{display:none}' +
-    '.ck-body p{font-size:12.5px;line-height:1.4}' +
-    '.ck-btns{flex-direction:row;gap:8px;margin-top:0}' +
-    '.ck-btns button{font-size:13px;padding:0 8px}}' +
+    '.ck-banner{left:6px;right:6px;top:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:auto;' +
+      'grid-template-columns:minmax(0,1fr);gap:5px;padding:7px 7px 7px;' +
+      'border-radius:14px;z-index:130}' +
+    '.ck-ic,.ck-body b,.ck-long,.ck-l{display:none}' +
+    '.ck-short{display:block;font-size:11.5px;line-height:1.3;margin:0 4px;color:var(--muted,#6B5C51)}' +
+    '.ck-s{display:inline}' +
+    '.ck-btns{gap:6px;margin-top:0}' +
+    '.ck-btns button{min-height:34px;font-size:12.5px;padding:0 10px}}' +
   '@media(prefers-reduced-motion:reduce){.ck-banner{transition:opacity .2s}}';
   const st = document.createElement('style');
   st.textContent = css;
