@@ -398,6 +398,23 @@ html[data-theme="dark"] .st-call{color:var(--acc)}
 .fn-via-dev{font-size:12px;color:var(--faint);margin-left:4px}
 .fn-note{grid-column:1/-1;font-size:12.5px;color:var(--warn);font-weight:600;margin:2px 0 0}
 .fn-paid .stats{margin-bottom:14px}
+.ab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ab-head h3{font-family:var(--font-head);font-size:16px;font-weight:800;letter-spacing:-.02em}
+.ab-look{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.ab-look a{color:var(--acc);font-weight:600}
+.ab-look span{color:var(--faint);font-size:12px}
+.ab-tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ab-tbl th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:left;padding:7px 10px;
+  border-bottom:1px solid var(--line)}
+.ab-tbl td{padding:9px 10px;border-bottom:1px solid var(--line-s);white-space:nowrap}
+.ab-tbl td small{display:inline-block;margin-left:7px;color:var(--muted);font-size:12px}
+.ab-tbl tr.ab-base td{color:var(--muted)}
+.ab-tbl tr.ab-main td{background:var(--acc-bg)}
+.ab-tbl tr.ab-main td:first-child{font-weight:700}
+.ab-v{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ab-v--wait{background:var(--line-s);color:var(--muted)}
+.ab-v--win{background:var(--ok-bg);color:var(--ok)}
+.ab-v--lose{background:var(--warn-bg);color:var(--warn)}
 .fn-live{margin-left:auto;display:flex;align-items:center;gap:10px}
 .fn-when{display:flex;align-items:center;gap:6px}
 .fn-step{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);

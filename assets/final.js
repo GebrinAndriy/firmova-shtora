@@ -9,7 +9,18 @@ const body  = document.body;
 const LINE_KEY = 'fsh_line';
 
 const heroScroll = $('#fheroScroll');
+// On index.html this hero is variant B of an A/B test and may be hidden (variant A):
+// start it only when it is shown, now or after a later switch ('fsh-ab').
+const heroShown = () => heroScroll && getComputedStyle(heroScroll).display !== 'none';
 if(heroScroll && $('#fblind')){
+  if(heroShown()) startHero();
+  else document.addEventListener('fsh-ab', function once(){
+    if(!heroShown()) return;
+    document.removeEventListener('fsh-ab', once);
+    startHero();
+  });
+}
+function startHero(){
 
   const blind = $('#fblind'), fill = $('#fmeterFill'), val = $('#fmeterVal'),
         hint = $('#fhint'), chain = $('#fchain'), hdr = $('header');

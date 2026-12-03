@@ -183,3 +183,11 @@ test('the lead keeps where the visitor came from, and drops anything unknown', a
   assertSaved(await submit({ ...body, rid: 'другий', came: '<script>' }));
   assert.equal(JSON.parse(leads[0]).came, '');
 });
+
+test('the lead keeps its first-screen A/B variant, and drops anything else', async () => {
+  assertSaved(await submit({ ...body, ab: 'b' }));
+  assert.equal(JSON.parse(leads[0]).ab, 'b');
+  leads.length = 0; keys.clear();
+  assertSaved(await submit({ ...body, rid: 'третій', ab: 'c' }));
+  assert.equal(JSON.parse(leads[0]).ab, '');
+});

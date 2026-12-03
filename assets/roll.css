@@ -486,3 +486,41 @@ html[data-theme="dark"] .roll-page .rband{--card:#1F1813;--bg2:#2B211A}
   .lbox-slide{padding:14px}
   .lbox-slide img{max-height:70svh}
 }
+
+/* ── A/B test of the first screen: variant B = the scrolling roller blind ──────────
+   index.html <head> sets html[data-ab] before the first paint; only one hero shows.
+   Both stay in the page, so the builder's saved text edits keep their places. */
+html:not([data-ab="b"]) .bhero{display:none}
+html[data-ab="b"] .roll-page .rhero{display:none}
+
+/* The day-night hero from den-nich.html, recoloured to this page: the warm brown of
+   .rhero and its #EFB06A accent; a plain (not striped) roller fabric. */
+.roll-page .bhero{
+  --hero-deep:#2A231C;
+  --hero-veil:26,20,15;
+  --hero-dot:#EFB06A;
+  --hero-em:#EFB06A;
+  --hero-bar:linear-gradient(180deg,#D9A36A 0%,#A8692F 40%,#5A3417 100%);
+  --hero-roll:linear-gradient(180deg,#E3B27C 0%,#B67A40 44%,#4E2D14 100%)}
+.bhero-bg{position:absolute;inset:0;display:block;pointer-events:none}
+.bhero-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.bhero-veil{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(78% 58% at 50% 52%,rgba(var(--hero-veil),.68) 0%,rgba(var(--hero-veil),.34) 55%,transparent 100%),
+    linear-gradient(180deg,rgba(var(--hero-veil),.72) 0%,rgba(var(--hero-veil),.42) 38%,rgba(var(--hero-veil),.84) 100%)}
+.bhero .fblind .fabric{
+  background-image:
+    radial-gradient(120% 60% at 50% 100%,rgba(239,176,106,.20),transparent 72%),
+    linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(255,255,255,.05) 20%,
+                          rgba(255,255,255,.05) 80%,rgba(0,0,0,.22) 100%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,rgba(74,52,34,.97),rgba(52,36,24,.97));
+  background-size:auto;background-repeat:no-repeat,no-repeat,repeat,no-repeat}
+.bhero .fmeter .fill{background:#EFB06A}
+.bhero .fhero-in h1{font-family:var(--font-head);font-size:clamp(34px,5.2vw,68px);max-width:17ch;line-height:1.04}
+.bhero .fhero-in .eyeb2{letter-spacing:.14em;color:#F3E7D8}
+.bhero .hero-claim .tr::before{border-color:#EFB06A}
+.bhero .btn-hot{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:760px){
+  .bhero .hero-claim{flex-direction:column;gap:7px}
+}

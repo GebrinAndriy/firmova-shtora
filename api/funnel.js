@@ -13,6 +13,8 @@ const ДЖЕРЕЛА = ['ads', 'other'];
 // Visit breakdown: how this visit arrived, and phone or computer.
 export const ШЛЯХИ = ['ad', 'facebook', 'instagram', 'google', 'site', 'direct'];
 const ПРИСТРОЇ = ['m', 'd'];
+// A/B test of the home page's first screen: steps are also counted per variant.
+export const ВАРІАНТИ = ['a', 'b'];
 const БОТИ = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|externalhit|python|curl|wget|node-fetch/i;
 const ДНІ = [1, 7, 30, 90];
 // When the counter started: leads made before it have no matching visits, so the
@@ -61,6 +63,7 @@ export default async function handler(req, res) {
     const день = 'funnel:' + деньКиєва(new Date());
     try { await hincr(день, дж + ':' + крок); }
     catch (e) { return res.status(204).end(); }
+    if (ВАРІАНТИ.includes(b.ab)) { try { await hincr(день, 'ab:' + b.ab + ':' + дж + ':' + крок); } catch (e) {} }
     if (крок === 'visit') {
       const шлях = ШЛЯХИ.includes(b.via) ? b.via : null, пр = ПРИСТРОЇ.includes(b.dev) ? b.dev : null;
       try {
@@ -97,6 +100,14 @@ export default async function handler(req, res) {
         row[s].dev = Object.fromEntries(ПРИСТРОЇ.map(v => [v, Number(c['dev:' + s + ':' + v]) || 0]));
       }
       for (const s of ДЖЕРЕЛА) Object.assign(row[s], { lead: 0, paid: 0, paidSum: 0 });
+      row.ab = {};
+      for (const v of ВАРІАНТИ) {
+        row.ab[v] = {};
+        for (const s of ДЖЕРЕЛА) {
+          row.ab[v][s] = { lead: 0, paid: 0, paidSum: 0 };
+          for (const k of КРОКИ) row.ab[v][s][k] = Number(c['ab:' + v + ':' + s + ':' + k]) || 0;
+        }
+      }
       return row;
     });
     const заДнем = Object.fromEntries(days.map(r => [r.day, r]));
@@ -117,15 +128,18 @@ export default async function handler(req, res) {
       const оплачена = (statuses[l.id] || l.status) === 'оплачено';
       const сума = Number(l.total) > 0 ? Number(l.total) : 0;
       if (оплачена) paidList.push({ id: l.id, at: l.at, name: String(l.name || '').slice(0, 80), total: сума, src: s,
+                                    ab: ВАРІАНТИ.includes(l.ab) ? l.ab : '',
                                     from: /квіз/i.test(String(l.source || '')) ? 'калькулятор' : String(l.source || 'сайт').slice(0, 40) });
       if (!/квіз/i.test(String(l.source || '')) || l.staff) continue;
       if (відМоменту && String(l.at) < відМоменту) continue;
       const хто = r.day + '|' + s + '|' + людина(l);
       const було = люди[хто] || (люди[хто] = { lead: false, paid: false });
-      if (!було.lead) { було.lead = true; r[s].lead++; }
+      const вар = ВАРІАНТИ.includes(l.ab) ? r.ab[l.ab][s] : null;
+      if (!було.lead) { було.lead = true; r[s].lead++; if (вар) вар.lead++; }
       if (оплачена) {
         r[s].paidSum += сума;
-        if (!було.paid) { було.paid = true; r[s].paid++; }
+        if (вар) вар.paidSum += сума;
+        if (!було.paid) { було.paid = true; r[s].paid++; if (вар) вар.paid++; }
       }
     }
     paidList.sort((a, b) => String(b.at).localeCompare(String(a.at)));

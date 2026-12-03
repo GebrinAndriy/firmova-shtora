@@ -130,3 +130,22 @@ test('visits are split by how they arrived and by device; junk values are ignore
   assert.equal(after.dev.d - before.dev.d, 1);
   assert.equal(Object.keys(after.via).length, 6);
 });
+
+test('the first-screen A/B test: steps, leads and payments are counted per variant', async () => {
+  const day = async () => (await call({ query: { days: '1' }, auth: true })).data.days.at(-1);
+  const before = await day();
+  await call({ method: 'POST', body: { s: 'visit', src: 'ads', ab: 'a' }, ip: '10.8.0.1' });
+  await call({ method: 'POST', body: { s: 'visit', src: 'ads', ab: 'b' }, ip: '10.8.0.2' });
+  await call({ method: 'POST', body: { s: 'calc', src: 'ads', ab: 'b' }, ip: '10.8.0.2' });
+  await call({ method: 'POST', body: { s: 'visit', src: 'ads', ab: 'zzz' }, ip: '10.8.0.3' });
+  const at = new Date().toISOString();
+  await push('leads', { id: 'ab-1', at, source: 'Квіз-калькулятор', phone: '0631110001', total: 700, utm: { fbclid: 'q' }, ab: 'b' });
+  await hset('lead-status:h', 'ab-1', 'оплачено');
+  const r = await call({ query: { days: '1' }, auth: true });
+  const after = r.data.days.at(-1);
+  const d = (v, k) => after.ab[v].ads[k] - before.ab[v].ads[k];
+  assert.equal(after.ads.visit - before.ads.visit, 3, 'every visit still counts in the total');
+  assert.deepEqual([d('a', 'visit'), d('b', 'visit'), d('b', 'calc'), d('a', 'calc')], [1, 1, 1, 0]);
+  assert.deepEqual([d('b', 'lead'), d('b', 'paid'), d('b', 'paidSum'), d('a', 'lead')], [1, 1, 700, 0]);
+  assert.equal(r.data.paidList.find(x => x.id === 'ab-1').ab, 'b');
+});

@@ -2101,6 +2101,7 @@ const ВОРОНКА = [
   ['paid', 'Оплатили', 'Заявки зі статусом «оплачено»']
 ];
 let воронкаДні = 1, воронкаДж = '', воронкаДані = null;
+let воронкаВар = '';   // '' = everyone, 'a' / 'b' = one variant of the first-screen test
 // The last day of the period shown, YYYY-MM-DD in Kyiv time; '' = today.
 let воронкаКінець = '';
 
@@ -2201,20 +2202,82 @@ function шляхиВізитів(рядки, дж, всього) {
   '</div>';
 }
 
-function сумаВоронки(рядки, дж) {
+function сумаВоронки(рядки, дж, вар) {
   const out = { paidSum: 0 };
   for (const [k] of ВОРОНКА) out[k] = 0;
   for (const r of рядки) for (const s of (дж ? [дж] : ['ads', 'other'])) {
-    for (const [k] of ВОРОНКА) out[k] += r[s][k] || 0;
-    out.paidSum += r[s].paidSum || 0;
+    const x = вар ? (r.ab && r.ab[вар] && r.ab[вар][s]) || {} : r[s];
+    for (const [k] of ВОРОНКА) out[k] += x[k] || 0;
+    out.paidSum += x.paidSum || 0;
   }
   return out;
 }
 
+// ── A/B test of the home page's first screen ───────────────────────────────────
+const АБ_РЕЖИМИ = [['test', 'Тест 50/50'], ['a', 'Усім A'], ['b', 'Усім B']];
+const АБ_НАЗВИ = { a: 'A · як зараз', b: 'B · штора, що опускається' };
+
+// Two-proportion z-test: is B's rate really different from A's (95%)?
+function абРізниця(xa, na, xb, nb) {
+  if (na < 50 || nb < 50 || xa + xb < 10) return { мало: true };
+  const pa = xa / na, pb = xb / nb, p = (xa + xb) / (na + nb);
+  const se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb));
+  const z = se ? (pb - pa) / se : 0;
+  return { pa, pb, відн: pa ? pb / pa - 1 : null, надійно: Math.abs(z) >= 1.96 };
+}
+
+function абКартка(d) {
+  const режим = (draft && draft.abHero) || 'test';
+  const A = сумаВоронки(d.days, воронкаДж, 'a'), B = сумаВоронки(d.days, воронкаДж, 'b');
+  const відс = (x, n) => n ? (x / n * 100).toFixed(x / n < 0.1 ? 1 : 0) + '%' : '—';
+  const рядки = ВОРОНКА.map(([k, назва], i) => {
+    if (!i) return '<tr class="ab-base"><td>Побачили перший екран</td><td><b>' + грн(A.visit) + '</b></td>' +
+      '<td><b>' + грн(B.visit) + '</b></td><td></td></tr>';
+    const р = абРізниця(A[k], A.visit, B[k], B.visit);
+    let висновок;
+    if (р.мало) висновок = '<span class="ab-v ab-v--wait">мало даних</span>';
+    else if (р.відн == null) висновок = '<span class="ab-v ab-v--wait">—</span>';
+    else {
+      const знак = р.відн >= 0 ? '+' : '−', на = Math.round(Math.abs(р.відн) * 100);
+      висновок = р.надійно
+        ? '<span class="ab-v ab-v--' + (р.відн >= 0 ? 'win' : 'lose') + '">B ' + знак + на + '% · надійно</span>'
+        : '<span class="ab-v ab-v--wait">B ' + знак + на + '% · поки випадково</span>';
+    }
+    return '<tr' + (k === 'calc' ? ' class="ab-main"' : '') + '><td>' + esc(назва) + '</td>' +
+      '<td>' + грн(A[k]) + '<small>' + відс(A[k], A.visit) + '</small></td>' +
+      '<td>' + грн(B[k]) + '<small>' + відс(B[k], B.visit) + '</small></td>' +
+      '<td>' + висновок + '</td></tr>';
+  }).join('');
+  return '<div class="card ab-card"><div class="ab-head"><h3>A/B-тест першого екрана головної</h3>' +
+      '<div class="seg" id="abMode">' + АБ_РЕЖИМИ.map(([v, t]) =>
+        '<button type="button" data-ab="' + v + '"' + (v === режим ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div></div>' +
+    '<p class="hint">Половина тих, хто заходить на головну, бачить перший екран як зараз (A), половина — штору, ' +
+      'що опускається під час прокрутки (B). Кожна людина завжди бачить свій варіант. Порівнюємо, яка частка ' +
+      'з них доходить до кожного кроку. Головне — «Відкрили калькулятор»: там відповідь буде найшвидше. ' +
+      '«Надійно» зʼявляється, коли різниця вже не схожа на випадковість.' +
+      (режим === 'test' ? '' : ' <b>Зараз тест на паузі: усі бачать варіант ' + режим.toUpperCase() + '.</b>') + '</p>' +
+    '<div class="ab-look">Подивитися: <a href="/index.html?ab=a" target="_blank" rel="noopener">варіант A</a> · ' +
+      '<a href="/index.html?ab=b" target="_blank" rel="noopener">варіант B</a>' +
+      ' <span>(перегляд за цими посиланнями не рахується)</span></div>' +
+    '<div class="fn-tbl-wrap"><table class="ab-tbl"><thead><tr><th>Крок</th><th>' + АБ_НАЗВИ.a + '</th><th>' +
+      АБ_НАЗВИ.b + '</th><th>Різниця B від A</th></tr></thead><tbody>' + рядки + '</tbody></table></div>' +
+  '</div>';
+}
+
+async function абЗмінитиРежим(v) {
+  if (!['test', 'a', 'b'].includes(v)) return;
+  const було = draft.abHero;
+  draft.abHero = v;
+  try { await saveNow('abHero'); }
+  catch (err) { draft.abHero = було; alert('Не вдалося змінити режим тесту: ' + err.message); }
+  renderFunnel();
+}
+
+
 function renderFunnel() {
   const box = $('#funnelBox');
   const d = воронкаДані || { days: [] };
-  const з = сумаВоронки(d.days, воронкаДж);
+  const з = сумаВоронки(d.days, воронкаДж, воронкаВар);
   const перший = з.visit || 0;
 
   let гірший = null;
@@ -2226,7 +2289,7 @@ function renderFunnel() {
     if (!гірший || пішли > гірший.пішли) гірший = { k, пішли };
   });
 
-  const розбивка = шляхиВізитів(d.days, воронкаДж, з.visit);
+  const розбивка = воронкаВар ? '' : шляхиВізитів(d.days, воронкаДж, з.visit);
   const рядки = ВОРОНКА.map(([k, назва, пояснення], i) => {
     const n = з[k];
     const було = i ? з[ВОРОНКА[i - 1][0]] : 0;
@@ -2245,7 +2308,7 @@ function renderFunnel() {
   }).join('');
 
   const стартДень = d.since ? деньКиєваАдм(d.since) : '';
-  const оплати = (d.paidList || []).filter(x => !воронкаДж || x.src === воронкаДж);
+  const оплати = (d.paidList || []).filter(x => (!воронкаДж || x.src === воронкаДж) && (!воронкаВар || x.ab === воронкаВар));
   const сумаОпл = оплати.reduce((a, x) => a + (Number(x.total) || 0), 0);
   const зРекл = оплати.filter(x => x.src === 'ads').reduce((a, x) => a + (Number(x.total) || 0), 0);
   const оплачено = '<div class="card fn-paid"><h3>Оплачено</h3>' +
@@ -2273,7 +2336,7 @@ function renderFunnel() {
     '<div class="fn-tbl-wrap"><table class="fn-tbl"><thead><tr><th>День</th>' +
       ВОРОНКА.map(([, назва]) => '<th>' + esc(назва) + '</th>').join('') + '</tr></thead><tbody>' +
       дні.map(r => {
-        const x = сумаВоронки([r], воронкаДж);
+        const x = сумаВоронки([r], воронкаДж, воронкаВар);
         return '<tr><td>' + esc(new Date(r.day + 'T12:00:00').toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })) + '</td>' +
           ВОРОНКА.map(([k]) => '<td>' + грн(x[k]) + '</td>').join('') + '</tr>';
       }).join('') +
@@ -2298,6 +2361,9 @@ function renderFunnel() {
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' +
         (воронкаКінець ? '<button type="button" class="fn-today" id="fnToday">Сьогодні</button>' : '') +
       '</div>' +
+      '<div class="seg" id="fnVar" title="Варіант першого екрана головної (A/B-тест)">' +
+        [['', 'Усі'], ['a', 'Варіант A'], ['b', 'Варіант B']].map(([v, t]) =>
+        '<button type="button" data-var="' + v + '"' + (v === воронкаВар ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>' +
       '<div class="seg" id="fnSrc">' + [['', 'Усі'], ['ads', 'З Facebook / Instagram'], ['other', 'Інші']].map(([v, t]) =>
         '<button type="button" data-src="' + v + '"' + (v === воронкаДж ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>' +
       '<div class="fn-live">' +
@@ -2308,7 +2374,9 @@ function renderFunnel() {
         '</button>' +
       '</div>' +
     '</div>' +
-    '<div class="card"><h3>Шлях людей на сайті</h3>' +
+    абКартка(d) +
+    '<div class="card"><h3>Шлях людей на сайті' +
+      (воронкаВар ? ' · ' + esc(АБ_НАЗВИ[воронкаВар]) : '') + '</h3>' +
       (перший || з.lead ? '<div class="fns">' + рядки + '</div>'
         : '<div class="empty">За цей період даних ще немає. Вони зʼявляться, щойно на сайт зайдуть люди.</div>') +
     '</div>' + оплачено + табл;
@@ -2318,6 +2386,16 @@ function renderFunnel() {
     if (!b) return;
     воронкаДні = Number(b.dataset.days);
     loadFunnel();
+  };
+  $('#fnVar').onclick = e => {
+    const b = e.target.closest('[data-var]');
+    if (!b) return;
+    воронкаВар = b.dataset.var;
+    renderFunnel();
+  };
+  $('#abMode').onclick = e => {
+    const b = e.target.closest('[data-ab]');
+    if (b && !b.classList.contains('on')) абЗмінитиРежим(b.dataset.ab);
   };
   $('#fnSrc').onclick = e => {
     const b = e.target.closest('[data-src]');
@@ -2565,7 +2643,8 @@ async function renderTg() {
 }
 
 const BUILDER_PAGES = [
-  { id: 'index', url: '/index.html',            name: 'Головна' },
+  { id: 'index', url: '/index.html?ab=a',       name: 'Головна · A' },
+  { id: 'index-b', url: '/index.html?ab=b',     name: 'Головна · B (штора)' },
   { id: 'kviz',  url: '/kviz.html?line=roller', name: 'Калькулятор' },
   { id: 'blog',  url: '/blog.html',             name: 'Блог' },
   { id: 'umovy', url: '/umovy.html',            name: 'Умови' }

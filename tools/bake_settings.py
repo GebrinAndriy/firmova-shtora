@@ -214,11 +214,19 @@ def bake_page(page, s, check):
     for a, b in sorted(edits, reverse=True):
         out = out[:a] + edits[(a, b)] + out[b:]
     out = snapshot_tag(out, s)
+    out = ab_mode(out, s)
     changed = out != src
     if changed and not check:
         io.open(path, 'w', encoding='utf-8', newline='').write(out)
     return [f'{page}.html: {len(edits)} edits, {"changed" if changed else "already up to date"}'] \
         + notes + [f'  ! {w}' for w in t.warn]
+
+
+def ab_mode(html, s):
+    # index.html decides the first-screen A/B variant before any script runs; its
+    # default mode (for visitors with no cached settings) follows the admin's choice.
+    mode = s.get('abHero') if s.get('abHero') in ('test', 'a', 'b') else 'test'
+    return re.sub(r"/\*ab-mode\*/'[a-z]+'/\*/ab-mode\*/", "/*ab-mode*/'" + mode + "'/*/ab-mode*/", html)
 
 
 def snapshot_tag(html, s):

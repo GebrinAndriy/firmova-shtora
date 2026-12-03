@@ -16,6 +16,10 @@ const CFG = {
 
   promo: { on: true, percent: 50 },
 
+  // A/B test of the home page's first screen: "test" = 50/50, "a" / "b" = everyone
+  // sees that variant. Changed in the admin, tab «Воронка».
+  abHero: "test",
+
   vis: { person: "assets/vis-person.webp" },
 
   rollerExamples: [

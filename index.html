@@ -19,14 +19,24 @@
 <link rel="icon" href="favicon.ico?v=317" sizes="any">
 <link rel="icon" href="assets/favicon-32.png?v=317" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=317">
-<link rel="preload" href="assets/hero-v2-sm.webp" as="image" type="image/webp"
-      media="(max-width:599px)" fetchpriority="high">
-<link rel="preload" href="assets/hero-v2-md.webp" as="image" type="image/webp"
-      media="(min-width:600px) and (max-width:1099px)" fetchpriority="high">
-<link rel="preload" href="assets/hero-v2.webp" as="image" type="image/webp"
-      media="(min-width:1100px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// A/B test of the first screen ("hero1"): 'a' = the current hero, 'b' = the scrolling
+// roller blind. Decided before the first paint so nothing flickers. The mode comes from
+// the admin («Воронка»): 'test' splits visitors 50/50 and keeps each one on their variant,
+// 'a' / 'b' shows one variant to everyone. ?ab=a / ?ab=b previews a variant without
+// counting it. The default below is rewritten by tools/bake_settings.py.
+(function(){var h=document.documentElement,v='a',forced=0,mode=/*ab-mode*/'test'/*/ab-mode*/;
+try{var c=JSON.parse(localStorage.getItem('fsh_settings_v1')||'null');if(c&&/^(test|a|b)$/.test(c.abHero))mode=c.abHero;}catch(e){}
+try{var q=(location.search.match(/[?&]ab=([ab])(&|$)/)||[])[1];
+if(q){v=q;forced=1}else if(mode!=='test'){v=mode}else{
+var s=JSON.parse(localStorage.getItem('fsh_ab')||'null');
+if(s&&s.t==='hero1'&&(s.v==='a'||s.v==='b'))v=s.v;
+else{v=Math.random()<.5?'b':'a';localStorage.setItem('fsh_ab',JSON.stringify({t:'hero1',v:v}))}}}catch(e){}
+h.setAttribute('data-ab',v);
+if(mode==='test'&&!forced)h.setAttribute('data-ab-test','hero1');})();
+</script>
 <script>
 try{document.documentElement.setAttribute('data-theme',
   localStorage.getItem('fsh_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))}catch(e){}</script>
@@ -38,7 +48,7 @@ try{document.documentElement.setAttribute('data-theme',
 <link rel="stylesheet" href="assets/sand.css?v=317">
 <link rel="stylesheet" href="assets/final.css?v=317">
 <link rel="stylesheet" href="assets/pro.css?v=317">
-<link rel="stylesheet" href="assets/roll.css?v=317">
+<link rel="stylesheet" href="assets/roll.css?v=318">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org","@type":"HomeAndConstructionBusiness",
@@ -80,6 +90,47 @@ try{document.documentElement.setAttribute('data-theme',
   </div>
 </header>
 <main id="main">
+
+<article class="fhero bhero" id="fheroScroll" aria-label="Рулонні штори під ваш розмір">
+  <div class="fhero-stick">
+    <picture class="bhero-bg">
+      <source srcset="assets/hero-room-1100.webp 1100w, assets/hero-room.webp 1673w"
+              sizes="100vw" type="image/webp">
+      <img data-img="rulonni.b.bg" src="assets/hero-room.jpg" alt="Інтерʼєр із рулонною шторою" width="1673" height="940"
+           decoding="async">
+    </picture>
+    <div class="bhero-veil" aria-hidden="true"></div>
+    <div class="fblind" id="fblind" aria-hidden="true">
+      <div class="roll"></div><div class="fabric"></div><div class="bar"></div>
+    </div>
+    <div class="fchain" id="fchain" aria-hidden="true"></div>
+
+    <div class="fmeter" aria-hidden="true">
+      <span class="val" id="fmeterVal">100%</span>
+      <div class="track"><div class="fill" id="fmeterFill"></div></div>
+      <span class="cap">світла в кімнаті</span>
+    </div>
+
+    <div class="fhero-in">
+      <span class="eyeb2"><i></i>Акція <span data-promo-pct>−40%</span> на тканину</span>
+      <h1 data-txt="rulonni.top.1" data-rich>Рулонні штори<br><em>під ваш розмір</em> <br>по акційній ціні  <br><em>від виробника №1</em></h1>
+      <p data-txt="rulonni.top.2">Знайдете дешевше, повернемо подвійну різницю</p>
+
+      <div class="hero-claim">
+        <span class="tr" data-txt="rulonni.b.c1">Понад 1000 відтінків</span>
+        <span class="tr" data-txt="rulonni.b.c2">Виготовлення від 3 днів</span>
+        <span class="tr" data-txt="rulonni.b.c3">Гарантія від 1 року</span>
+      </div>
+
+      <div class="fhero-cta">
+        <a href="kviz.html?line=roller" class="btn btn-p btn-hot" data-txt="rulonni.b.btn1">Порахувати ціну</a>
+        <a href="#kolir" class="btn btn-glass" data-txt="rulonni.b.btn2">Подивитись тканини</a>
+      </div>
+    </div>
+
+    <div class="fhint" id="fhint" aria-hidden="true"><span>прокрутіть</span><span class="ln"></span></div>
+  </div>
+</article>
 
 <section class="rhero" id="top">
 
@@ -446,12 +497,12 @@ try{document.documentElement.setAttribute('data-theme',
   </div>
 </footer>
 
-<script src="assets/config.js?v=317"></script>
+<script src="assets/config.js?v=318"></script>
 <script src="assets/settings-snapshot.js?v=1769660a"></script>
-<script src="assets/api.js?v=327"></script>
+<script src="assets/api.js?v=328"></script>
 <script src="assets/chat.js?v=317"></script>
 <script src="assets/theme.js?v=317"></script>
-<script src="assets/final.js?v=317"></script>
+<script src="assets/final.js?v=318"></script>
 <script src="assets/pro.js?v=317"></script>
 <script src="assets/zamir.js?v=317"></script>
 <script>window.API && API.applySettings();</script>

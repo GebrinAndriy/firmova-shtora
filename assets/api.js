@@ -70,6 +70,9 @@
   };
   let вКадрі = false;
   try{ вКадрі = window.top !== window; }catch(e){ вКадрі = true; }
+  window.fshAb = function(){
+    try{ const v = sessionStorage.getItem('fsh_ab_s'); return v === 'a' || v === 'b' ? v : ''; }catch(e){ return ''; }
+  };
   window.fshStep = function(step){
     if(вКадрі || КРОКИ.indexOf(step) === -1) return;
     try{ if(navigator.webdriver) return; }catch(e){}   // automated browsers / bots
@@ -80,6 +83,15 @@
     були.push(step);
     try{ sessionStorage.setItem(ДЕ, JSON.stringify(були)); }catch(e){}
     const дані = { s: step, src: зРеклами() ? 'ads' : 'other' };
+    // A/B test: a tab joins it when its first page shows the test (index.html with
+    // html[data-ab-test]); every later step of that tab carries the same variant.
+    let ab = window.fshAb();
+    if(step === 'visit'){
+      const h = document.documentElement;
+      ab = h.getAttribute('data-ab-test') ? (h.getAttribute('data-ab') || '') : '';
+      try{ if(ab) sessionStorage.setItem('fsh_ab_s', ab); }catch(e){}
+    }
+    if(ab === 'a' || ab === 'b') дані.ab = ab;
     if(step === 'visit'){
       try{ дані.via = window.fshVia ? window.fshVia() : 'direct'; }catch(e){}
       дані.dev = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ? 'm' : 'd';
@@ -105,7 +117,8 @@ async function sendLead(payload){
   catch (e) {}
   const body = Object.assign({ page: location.pathname, visit,
                                utm: window.fshUtm ? window.fshUtm() : {},
-                               came: window.fshCame ? window.fshCame() : '' }, payload);
+                               came: window.fshCame ? window.fshCame() : '',
+                               ab: window.fshAb ? window.fshAb() : '' }, payload);
   const r = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -119,8 +132,22 @@ async function sendLead(payload){
 
 const SETTINGS_CACHE = 'fsh_settings_v1';
 
+// The admin can end the first-screen test by showing one variant to everyone. The page
+// decided its variant from the cached settings before this arrived; follow the admin.
+function абЗНалаштувань(){
+  const h = document.documentElement;
+  if(!h.hasAttribute('data-ab') || /[?&]ab=[ab](&|$)/.test(location.search)) return;
+  const mode = typeof CFG !== 'undefined' ? CFG.abHero : '';
+  if(mode !== 'a' && mode !== 'b') return;
+  h.removeAttribute('data-ab-test');
+  if(h.getAttribute('data-ab') === mode) return;
+  h.setAttribute('data-ab', mode);
+  try{ document.dispatchEvent(new CustomEvent('fsh-ab')); }catch(e){}
+}
+
 function накластиНалаштування(s){
   deepMerge(CFG, s);
+  абЗНалаштувань();
   document.dispatchEvent(new CustomEvent('cfg-updated'));
   applyContent(s);
   try{ renderFooterSocial(); }catch(e){}
@@ -149,6 +176,7 @@ function застосуватиСтартові(){
   if(!s) return;
   try{
     deepMerge(CFG, s);
+    абЗНалаштувань();
     applyContent(s);
     стартові = s; стартовіРядок = raw;
   }catch(e){}
@@ -627,7 +655,8 @@ return { sendLead, applySettings, fabricBg, msgLink, msgHref, goMessenger, rende
     try {
       if(typeof fbq === 'function' && window.__fbReady){
         const method = META_STD.has(name) ? 'track' : 'trackCustom';
-        fbq(method, name, Object.assign({ product_line: 'roller' }, params || {}), { eventID: id });
+        const ab = window.fshAb ? window.fshAb() : '';
+        fbq(method, name, Object.assign({ product_line: 'roller' }, ab ? { ab_hero: ab } : {}, params || {}), { eventID: id });
       }
     } catch(e){}
     return id;
