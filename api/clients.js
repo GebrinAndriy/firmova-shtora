@@ -1,5 +1,5 @@
 import { range, getItem, setItem, isPersistent, hset, hgetall } from '../lib/store.js';
-import { усіСтатуси } from '../lib/statuses.js';
+import { усіСтатуси, статус } from '../lib/statuses.js';
 import { усіПравки, зПравкою } from '../lib/edits.js';
 import { guard } from '../lib/auth.js';
 
@@ -93,7 +93,7 @@ export default async function handler(req, res) {
       total: Math.round(Number(l.total) || 0),
       hold: l.hold || null,
       windows: (l.windows || []).length,
-      status: статуси[l.id] || l.status || 'нова',
+      status: статус(статуси[l.id] || l.status || 'нова'),
       act: що
     });
   }

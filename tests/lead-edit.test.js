@@ -8,7 +8,7 @@ process.env.MANAGER_PASSWORD_HASH = 'test-manager';
 process.env.ADMIN_SESSION_SECRET = 'test-secret';
 
 const { makeCookie } = await import('../lib/auth.js');
-const { push, removeById, range, hdel } = await import('../lib/store.js');
+const { push, removeById, range, hdel, hset } = await import('../lib/store.js');
 const { default: leads } = await import('../api/leads.js');
 const { default: clients } = await import('../api/clients.js');
 
@@ -125,4 +125,17 @@ test('the first page carries totals over all leads: paid, failed and the paid su
   assert.equal(next.data.stats, undefined);
   for (const id of ['lead-2', 'lead-3']) await call(leads, { method: 'DELETE', query: { id } });
   await call(leads, { method: 'PATCH', body: { id: 'lead-1', status: 'нова' } });
+});
+
+test('the old status «в роботі» shows as «відписано»; the new statuses are kept', async () => {
+  await hset('lead-status:h', 'lead-1', 'в роботі');
+  let list = await call(leads, { query: { from: 0, size: 50 } });
+  assert.equal(list.data.items.find(l => l.id === 'lead-1').status, 'відписано');
+  for (const st of ['надіслав реквізити', 'чекаю оплату']) {
+    const r = await call(leads, { method: 'PATCH', body: { id: 'lead-1', status: st } });
+    assert.equal(r.code, 200);
+    list = await call(leads, { query: { from: 0, size: 50 } });
+    assert.equal(list.data.items.find(l => l.id === 'lead-1').status, st);
+  }
+  await hdel('lead-status:h', 'lead-1');
 });

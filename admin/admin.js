@@ -1301,10 +1301,13 @@ async function renderPhotos() {
 let leads = [], from = 0, total = 0, filter = '', kind = '';
 let заявСтат = null;
 
-const STATUS = ['нова', 'в роботі', 'підтверджено', 'оплачено', 'закрита', 'невдала'];
+const STATUS = ['нова', 'відписано', 'підтверджено', 'надіслав реквізити', 'чекаю оплату',
+                'оплачено', 'закрита', 'невдала'];
 const STCLASS = {
-  'нова': 'st-new', 'в роботі': 'st-work', 'підтверджено': 'st-won',
-  'оплачено': 'st-paid', 'закрита': 'st-done', 'невдала': 'st-fail'
+  'нова': 'st-new', 'відписано': 'st-work', 'підтверджено': 'st-won',
+  'надіслав реквізити': 'st-req', 'чекаю оплату': 'st-wait',
+  'оплачено': 'st-paid', 'закрита': 'st-done', 'невдала': 'st-fail',
+  'в роботі': 'st-work'   // old name, shown as «відписано» by the server
 };
 
 function when(iso) {

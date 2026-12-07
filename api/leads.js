@@ -1,6 +1,6 @@
 import { guard } from '../lib/auth.js';
 import { range, count, getItem, removeById, isPersistent, hset, hgetall, hdel, setOnce, del } from '../lib/store.js';
-import { усіСтатуси, СТАТУСИ } from '../lib/statuses.js';
+import { усіСтатуси, СТАТУСИ, статус } from '../lib/statuses.js';
 import { capi, metaReady } from '../lib/meta.js';
 import { ga4Purchase, ga4Ready } from '../lib/ga.js';
 import { ПРАВКИ, усіПравки, зПравкою, перевіритиПравку, зберегтиПравку } from '../lib/edits.js';
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     const from = Math.max(0, Number(req.query.from) || 0);
     const size = Math.min(200, Math.max(1, Number(req.query.size) || 50));
     const [statuses, правки] = await Promise.all([усіСтатуси(), усіПравки()]);
-    const повна = x => ({ ...зПравкою(x, правки[x.id]), status: statuses[x.id] || x.status || 'нова' });
+    const повна = x => ({ ...зПравкою(x, правки[x.id]), status: статус(statuses[x.id] || x.status || 'нова') });
     if (from === 0) {
       const всі = (await range(LIST, 0, 4999)).map(повна);
       return res.status(200).json({

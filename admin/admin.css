@@ -268,6 +268,8 @@ html[data-theme="dark"] .filters button.on{color:var(--acc)}
 .lead:has(.lead-top > .st-fail){border-left-color:var(--err-dot)}
 .lead:has(.lead-top > .st-won){border-left-color:var(--ok)}
 .lead:has(.lead-top > .st-paid){border-left-color:var(--acc)}
+.lead:has(.lead-top > .st-req){border-left-color:var(--acc-l)}
+.lead:has(.lead-top > .st-wait){border-left-color:var(--warn-dot)}
 .lead-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .lead-name{font-family:var(--font-head);font-size:16px;font-weight:800;letter-spacing:-.02em}
 .lead-phone{font-weight:600;font-variant-numeric:tabular-nums}
@@ -311,6 +313,8 @@ html[data-theme="dark"] .chip--sum{color:var(--acc)}
 .pick-dot.st-fail{background:var(--err-dot)}
 .pick-dot.st-won{background:var(--ok)}
 .pick-dot.st-paid{background:var(--acc)}
+.pick-dot.st-req{background:var(--acc-l);box-shadow:0 0 0 1px var(--acc) inset}
+.pick-dot.st-wait{background:var(--warn-dot);box-shadow:0 0 0 2px var(--warn-bg)}
 .pick-dot.st-call{background:var(--acc)}
 .pick-dot.st-done{background:var(--faint)}
 
@@ -344,6 +348,9 @@ html[data-theme="dark"] .st-won{color:#13210E}
 .st-paid{background:var(--acc);color:#fff;font-weight:700}
 .st-done{background:var(--sink);color:var(--faint)}
 .st-call{background:var(--acc-bg);color:var(--acc-d)}
+/* «надіслав реквізити»: the ball is with the client; «чекаю оплату»: a reminder to check */
+.st-req{background:var(--acc-bg);color:var(--acc-d);box-shadow:0 0 0 1px var(--acc-l) inset}
+.st-wait{background:var(--warn-dot);color:#2A1A0C}
 html[data-theme="dark"] .st-call{color:var(--acc)}
 @media(prefers-color-scheme:dark){ :root:not([data-theme="light"]) .st-call{color:var(--acc)} }
 
@@ -691,6 +698,8 @@ html[data-theme="dark"] .q-n{color:var(--acc)}
 .lead[data-st="st-fail"]{border-left-color:var(--err-dot)}
 .lead[data-st="st-won"]{border-left-color:var(--ok)}
 .lead[data-st="st-paid"]{border-left-color:var(--acc)}
+.lead[data-st="st-req"]{border-left-color:var(--acc-l)}
+.lead[data-st="st-wait"]{border-left-color:var(--warn-dot)}
 .lead--m{padding:16px 18px 0}
 .lead--m .lead-top{align-items:center}
 .lead--m .lead-phone a{color:var(--acc)}
