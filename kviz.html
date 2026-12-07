@@ -30,7 +30,7 @@ try{document.documentElement.setAttribute("data-theme",
 <link rel="stylesheet" href="assets/theme.css?v=317">
 <link rel="stylesheet" href="assets/sand.css?v=317">
 <link rel="stylesheet" href="assets/final.css?v=317">
-<link rel="stylesheet" href="assets/kviz.css?v=322">
+<link rel="stylesheet" href="assets/kviz.css?v=324">
 </head>
 <body class="v4 solid-head pal-sand">
 <a href="#main" class="skip">Перейти до вмісту</a>
@@ -186,8 +186,13 @@ try{document.documentElement.setAttribute("data-theme",
               <p class="kv-indiv-note" id="kvCartIndivNote"></p>
             </div>
 
+            <nav class="ck-next" id="kvGo" aria-label="Що робимо далі">
+              <button class="btn btn-p" type="button" data-go="order" data-txt="kviz.go.order">Оформити замовлення</button>
+              <button class="btn ck-next-hold" type="button" data-go="hold" data-txt="kviz.go.hold">Зафіксувати знижку</button>
+            </nav>
+
             <div class="ck-side-act">
-              <button class="btn btn-p" type="button" id="kvAddWin">+ Додати ще штору</button>
+              <button class="ck-plain ck-add" type="button" id="kvAddWin">+ Додати ще штору</button>
               <button class="ck-plain" type="button" id="kvRestart">Почати заново</button>
             </div>
 
@@ -238,7 +243,9 @@ try{document.documentElement.setAttribute("data-theme",
             <p class="err" id="kvErrPhone">Вкажіть коректний номер телефону</p>
           </section>
 
-          <section class="ck-step" id="kvShip" data-for="order" hidden>
+          <!-- Delivery is no longer asked in the form: the manager agrees it on the call.
+               Kept (never shown) so it can come back by setting data-for="order". -->
+          <section class="ck-step" id="kvShip" data-for="off" hidden>
             <h3 class="ck-st"><span class="ck-n">2</span>Доставка</h3>
             <div class="ck-carrier">
               <span class="ck-carrier-ic ck-carrier-ic--logo">
@@ -262,7 +269,7 @@ try{document.documentElement.setAttribute("data-theme",
           </section>
 
           <section class="ck-step" id="kvPay" data-for="order" hidden>
-            <h3 class="ck-st"><span class="ck-n">3</span>Оплата</h3>
+            <h3 class="ck-st"><span class="ck-n">2</span>Оплата</h3>
 
             <p class="ck-pay-lead" data-txt="kviz.pay.lead">Платите після того, як менеджер підтвердить замовлення й звірить розміри.</p>
             <div class="ck-pay-opts">
@@ -355,7 +362,7 @@ try{document.documentElement.setAttribute("data-theme",
 <script src="assets/from.js?v=317"></script>
 <script src="assets/chat.js?v=317"></script>
 <script src="assets/site.js?v=318"></script>
-<script src="assets/kviz.js?v=323"></script>
+<script src="assets/kviz.js?v=327"></script>
 <script src="assets/np.js?v=317"></script>
 <script>window.API && API.applySettings();</script>
 

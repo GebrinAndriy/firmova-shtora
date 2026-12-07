@@ -860,6 +860,25 @@ html[data-theme="dark"] .pal-green .kv-mount .tick{color:#0B1F16}
   text-underline-offset:3px}
 .ck-side-act #kvAddWin{font-weight:700}
 
+/* The next step right under the price: two big buttons (the old mode cards stay in the form
+   and show which one is picked). «+ Додати ще штору» is a small link under them. */
+.ck-next{display:grid;gap:8px;margin-top:16px}
+.ck-next .btn{width:100%;justify-content:center;min-height:52px;font-size:15.5px;font-weight:700}
+.ck-next .ck-next-hold{background:transparent;color:var(--terra);border:1.5px solid var(--terra);box-shadow:none}
+.ck-next .ck-next-hold:hover{background:var(--terra-bg)}
+.ck-side-act{grid-template-columns:auto auto;justify-content:center;gap:4px 18px;margin-top:10px}
+.ck-side-act .ck-add{color:var(--terra);text-decoration:none;font-size:13.5px}
+.ck-side-act .ck-add:hover{color:var(--terra-d)}
+
+/* Phones: «Оформити замовлення» pinned to the bottom until the visitor reaches the form. */
+.ck-bar{position:fixed;left:0;right:0;bottom:0;z-index:96;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(0,0,0,.45)}
+.ck-bar[hidden]{display:none}
+.ck-bar .btn{width:100%;justify-content:space-between;min-height:52px;font-size:15.5px;font-weight:700;padding:0 20px}
+.ck-bar-sum{font-variant-numeric:tabular-nums}
+body.kv-bar-on .mnav{display:none!important}
+@media(min-width:900px){ .ck-bar{display:none!important} }
+
 .kv-pv[hidden]{display:none}
 .kv-pv{position:fixed;inset:0;z-index:150;pointer-events:none}
 .kv-pv-box{position:fixed;width:340px;max-width:calc(100vw - 24px);background:var(--card);

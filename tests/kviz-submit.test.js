@@ -253,3 +253,13 @@ test('a discount hold reaches Meta as PriceHold and as Lead with one event ID; a
     assert.equal(page.sent[0].payload.meta.event_name, mode === 'hold' ? 'PriceHold' : 'Lead');
   }
 });
+
+test('an order goes through with only name, surname and phone; the manager agrees delivery on the call', async () => {
+  const page = checkout('order', { City: '', Branch: '' });
+  page.context.response = { ok: true, stored: true, id: 'saved-id' };
+  await page.submit();
+  assert.equal(page.sent.length, 1);
+  assert.equal(page.sent[0].payload.delivery, 'Доставку уточнити в дзвінку');
+  assert.equal(page.sent[0].payload.name, 'Тест Тестовий');
+  assert.deepEqual(page.thanks, [false]);
+});

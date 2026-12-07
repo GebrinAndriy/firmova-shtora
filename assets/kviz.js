@@ -736,6 +736,7 @@ function openCart(зІсторії, безПодії){
 
   if(!зІсторії) history.pushState({kvView:'cart'}, '', location.href);
   window.scrollTo({top:0, behavior:'smooth'});
+  stickyUpdate();
 }
 function openQuiz(fresh){
   if(sending) return;
@@ -1097,6 +1098,52 @@ function setMode(m){
   if(sum) sum.hidden = ckMode === 'hold';
   syncPay();
 }
+// The big buttons under the price: pick the mode and take the visitor straight to the fields.
+function toForm(m){
+  setMode(m);
+  const first = $('#kvContacts');
+  if(first) first.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block:'start'});
+  const name = $('#kvName');
+  if(name && !name.value) setTimeout(()=>{ try{ name.focus({preventScroll:true}); }catch(e){} }, calm ? 0 : 450);
+}
+const go = $('#kvGo');
+if(go) go.addEventListener('click', e=>{
+  const b = e.target.closest('[data-go]');
+  if(b) toForm(b.dataset.go);
+});
+
+// Phones: a button pinned to the bottom while the visitor is in the cart but has not reached
+// the form, so the next step is always on screen.
+let stickyUpdate = () => {};
+(function stickyOrder(){
+  if(!('IntersectionObserver' in window) || !document.body) return;
+  const bar = document.createElement('div');
+  bar.className = 'ck-bar';
+  bar.hidden = true;
+  bar.innerHTML = '<button class="btn btn-p" type="button"><span>Оформити замовлення</span><b class="ck-bar-sum"></b></button>';
+  document.body.appendChild(bar);
+  const seen = new Map();
+  const watch = ['#kvGo', '#kvContacts', '#kvSubmit'].map(s => $(s)).filter(Boolean);
+  const update = () => {
+    const cartOpen = $('#kvCart') && $('#kvCart').style.display !== 'none';
+    const formOn = ($('#kvContacts') && !$('#kvContacts').hidden && seen.get($('#kvContacts'))) || seen.get($('#kvSubmit'));
+    const show = cartOpen && !seen.get($('#kvGo')) && !formOn && !sending && !надіслано;
+    if(bar.hidden === !show) return;
+    bar.hidden = !show;
+    document.body.classList.toggle('kv-bar-on', show);
+    if(show){ const sum = cartSum(); bar.querySelector('.ck-bar-sum').textContent = sum ? money(sum) : ''; }
+  };
+  // "Seen" means above the bottom menu (≈80px), not hidden under it.
+  const io = new IntersectionObserver(es=>{ es.forEach(e=>seen.set(e.target, e.isIntersecting)); update(); },
+                                      { rootMargin: '0px 0px -90px 0px' });
+  watch.forEach(el=>io.observe(el));
+  addEventListener('scroll', update, {passive:true});
+  addEventListener('resize', update, {passive:true});
+  // opening the cart changes nothing the observer sees when the buttons start under the menu
+  stickyUpdate = () => requestAnimationFrame(update);
+  bar.querySelector('button').addEventListener('click', ()=> toForm(ckMode || 'order'));
+})();
+
 const modes = $('#kvModes');
 if(modes) modes.addEventListener('click', e=>{
   const b = e.target.closest('[data-mode]');
@@ -1270,7 +1317,8 @@ $('#kvForm').onsubmit = e => {
   const hold = ckMode === 'hold';
   if(!hold) clarityEvent('kviz_order_submit_attempted');
 
-  const okShip = hold || !roller || (city.length >= 2 && branch.length >= 1);
+  // Delivery is agreed on the call; the form no longer asks for it.
+  const okShip = true;
   const days = Math.round(Number(($('#kvDays') || {}).value || 0));
   const okDays = !hold || (days >= 1 && days <= 14);
   const errDays = $('#kvErrDays');
@@ -1293,7 +1341,7 @@ $('#kvForm').onsubmit = e => {
     ? { name, phone, hold: days,
         kind: 'Фіксація знижки на ' + days + (days === 1 ? ' день' : days < 5 ? ' дні' : ' днів') }
     : { name, phone, pay: payWay,
-        delivery: 'Нова Пошта, ' + city + ', ' + branch,
+        delivery: city && branch ? 'Нова Пошта, ' + city + ', ' + branch : 'Доставку уточнити в дзвінку',
         kind: 'Замовлення класичної рулонної' };
   const request = JSON.stringify([details, cart]);
   if(!requestIds.has(request)) requestIds.set(request, newRid());
