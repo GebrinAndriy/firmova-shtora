@@ -1153,7 +1153,21 @@ if(modes) modes.addEventListener('click', e=>{
   if(first) first.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block:'start'});
 });
 
-const payWay = undefined;
+// How the visitor will pay (order only): 'full' = 100% upfront, 'half' = 50% + 50%. Must be picked.
+let payWay = '';
+const payOpts = $('#kvPayOpts');
+if(payOpts) payOpts.addEventListener('click', e=>{
+  const b = e.target.closest('[data-pay]');
+  if(!b || sending) return;
+  payWay = b.dataset.pay === 'half' ? 'half' : 'full';
+  payOpts.querySelectorAll('[data-pay]').forEach(x=>{
+    const on = x === b;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', String(on));
+  });
+  const err = $('#kvErrPay');
+  if(err) err.style.display = 'none';
+});
 
 function showThanks(title, text){
   const t = $('#kvThanksTitle'), x = $('#kvThanksText');
@@ -1321,6 +1335,9 @@ $('#kvForm').onsubmit = e => {
   const okShip = true;
   const days = Math.round(Number(($('#kvDays') || {}).value || 0));
   const okDays = !hold || (days >= 1 && days <= 14);
+  const okPay = hold || payWay === 'full' || payWay === 'half';
+  const errPay = $('#kvErrPay');
+  if(errPay) errPay.style.display = okPay ? 'none' : 'block';
   const errDays = $('#kvErrDays');
   if(errDays) errDays.style.display = okDays ? 'none' : 'block';
   $('#kvErrName').style.display = okName ? 'none' : 'block';
@@ -1329,10 +1346,15 @@ $('#kvForm').onsubmit = e => {
   $('#kvErrPhone').style.display = okPhone ? 'none' : 'block';
   const errCity = $('#kvErrCity');
   if(errCity) errCity.style.display = okShip ? 'none' : 'block';
-  if(!okName || !okSurname || !okPhone || !okShip || !okDays){
+  if(!okName || !okSurname || !okPhone || !okShip || !okDays || !okPay){
     clarityEvent('kviz_checkout_invalid');
-    const bad = !okName ? '#kvName' : !okSurname ? '#kvSurname' : !okPhone ? '#kvPhone' : !okShip ? '#kvCity' : '#kvDays';
-    const el = $(bad); if(el) el.focus();
+    const bad = !okName ? '#kvName' : !okSurname ? '#kvSurname' : !okPhone ? '#kvPhone' : !okShip ? '#kvCity'
+              : !okDays ? '#kvDays' : '#kvPayOpts [data-pay]';
+    const el = $(bad);
+    if(el){
+      if(!okPay && okName && okSurname && okPhone && el.scrollIntoView) el.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block:'center'});
+      if(el.focus) el.focus();
+    }
     return;
   }
 

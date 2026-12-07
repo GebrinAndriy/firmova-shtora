@@ -30,7 +30,7 @@ try{document.documentElement.setAttribute("data-theme",
 <link rel="stylesheet" href="assets/theme.css?v=317">
 <link rel="stylesheet" href="assets/sand.css?v=317">
 <link rel="stylesheet" href="assets/final.css?v=317">
-<link rel="stylesheet" href="assets/kviz.css?v=324">
+<link rel="stylesheet" href="assets/kviz.css?v=326">
 </head>
 <body class="v4 solid-head pal-sand">
 <a href="#main" class="skip">Перейти до вмісту</a>
@@ -272,16 +272,19 @@ try{document.documentElement.setAttribute("data-theme",
             <h3 class="ck-st"><span class="ck-n">2</span>Оплата</h3>
 
             <p class="ck-pay-lead" data-txt="kviz.pay.lead">Платите після того, як менеджер підтвердить замовлення й звірить розміри.</p>
-            <div class="ck-pay-opts">
-              <div class="ck-pay-opt">
+            <div class="ck-pay-opts" id="kvPayOpts" role="radiogroup" aria-label="Спосіб оплати" aria-describedby="kvErrPay">
+              <button class="ck-pay-opt" type="button" role="radio" aria-checked="false" data-pay="full">
+                <span class="ck-radio" aria-hidden="true"></span>
                 <b data-txt="kviz.pay.1.t">100% передоплата</b>
                 <span data-txt="kviz.pay.1.d">уся сума одразу на рахунок ФОП</span>
-              </div>
-              <div class="ck-pay-opt">
+              </button>
+              <button class="ck-pay-opt" type="button" role="radio" aria-checked="false" data-pay="half">
+                <span class="ck-radio" aria-hidden="true"></span>
                 <b data-txt="kviz.pay.2.t">50% + 50%</b>
                 <span data-txt="kviz.pay.2.d">50% на рахунок ФОП, а решту — при отриманні</span>
-              </div>
+              </button>
             </div>
+            <p class="err" id="kvErrPay">Оберіть спосіб оплати</p>
             <p class="ck-secure">
               <span aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -362,7 +365,7 @@ try{document.documentElement.setAttribute("data-theme",
 <script src="assets/from.js?v=317"></script>
 <script src="assets/chat.js?v=317"></script>
 <script src="assets/site.js?v=318"></script>
-<script src="assets/kviz.js?v=327"></script>
+<script src="assets/kviz.js?v=328"></script>
 <script src="assets/np.js?v=317"></script>
 <script>window.API && API.applySettings();</script>
 

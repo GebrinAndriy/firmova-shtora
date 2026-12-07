@@ -263,3 +263,21 @@ test('an order goes through with only name, surname and phone; the manager agree
   assert.equal(page.sent[0].payload.name, 'Тест Тестовий');
   assert.deepEqual(page.thanks, [false]);
 });
+
+test('an order needs a payment choice; a hold does not', async () => {
+  const page = checkout('order');
+  page.context.payWay = '';
+  page.context.response = { ok: true, stored: true, id: 'saved-id' };
+  await page.submit();
+  assert.equal(page.sent.length, 0, 'not sent without a payment choice');
+  page.context.payWay = 'half';
+  await page.submit();
+  assert.equal(page.sent.length, 1);
+  assert.equal(page.sent[0].payload.pay, 'half');
+
+  const hold = checkout('hold');
+  hold.context.payWay = '';
+  hold.context.response = { ok: true, stored: true, id: 'hold-id' };
+  await hold.submit();
+  assert.equal(hold.sent.length, 1);
+});

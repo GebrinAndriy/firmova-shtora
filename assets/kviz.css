@@ -413,8 +413,8 @@ html[data-theme="dark"] .pal-green .kv-mount .tick{color:#0B1F16}
 .ck-pay.on{border-color:var(--terra);background:var(--terra-bg)}
 .ck-radio{position:relative;width:20px;height:20px;border-radius:50%;flex:none;margin-top:1px;
   border:2px solid var(--line);background:var(--card);transition:border-color .18s}
-.ck-pay.on .ck-radio{border-color:var(--terra)}
-.ck-pay.on .ck-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;
+.ck-pay.on .ck-radio,.ck-pay-opt.on .ck-radio{border-color:var(--terra)}
+.ck-pay.on .ck-radio::after,.ck-pay-opt.on .ck-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;
   background:var(--terra)}
 .ck-pay-tx{display:block;min-width:0}
 .ck-pay-tx b{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
@@ -1001,12 +1001,19 @@ body:not(.bld-edit) #kvTotalBox:has(.ck-row--ship > span:empty):has(.ck-row--shi
 .ck-pay-lead{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 12px}
 .ck-pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ck-pay-opt{display:grid;gap:4px;align-content:start;background:var(--bg2);
-  border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  position:relative;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  padding-right:40px;transition:border-color .15s,background .15s,box-shadow .15s}
+.ck-pay-opt .ck-radio{position:absolute;top:13px;right:13px}
+.ck-pay-opt:hover{border-color:var(--terra)}
+.ck-pay-opt.on{border-color:var(--terra);background:var(--terra-bg);box-shadow:0 0 0 1px var(--terra) inset}
+.ck-pay-opt:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+#kvErrPay{margin:8px 0 0}
 .ck-pay-opt b{font-family:var(--font-head);font-size:17px;font-weight:800;
   letter-spacing:-.02em;color:var(--ink);line-height:1.2}
-.ck-pay-opt span{font-size:13px;line-height:1.4;color:var(--muted)}
-.ck-pay-opt b:empty,.ck-pay-opt span:empty,.ck-pay-lead:empty{display:none}
-body.bld-edit .ck-pay-opt b:empty,body.bld-edit .ck-pay-opt span:empty,body.bld-edit .ck-pay-lead:empty{display:block}
+.ck-pay-opt span:not(.ck-radio){font-size:13px;line-height:1.4;color:var(--muted)}
+.ck-pay-opt b:empty,.ck-pay-opt span:not(.ck-radio):empty,.ck-pay-lead:empty{display:none}
+body.bld-edit .ck-pay-opt b:empty,body.bld-edit .ck-pay-opt span:not(.ck-radio):empty,body.bld-edit .ck-pay-lead:empty{display:block}
 #kvPay .ck-secure{margin-top:12px}
 @media(max-width:359px){ .ck-pay-opts{grid-template-columns:1fr} }
 

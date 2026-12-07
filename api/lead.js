@@ -99,6 +99,7 @@ async function toTelegram(lead) {
       ? `Сума: <b>індивідуальна</b> — порахувати менеджеру` + (штор ? ` · штор: ${штор}` : '')
       : (lead.total ? `Сума: <b>${цілі(lead.total)} грн</b>` + (штор ? ` · штор: ${штор}` : '') : null),
     lead.kind || lead.source ? html(lead.kind || lead.source) : null,
+    lead.pay ? 'Оплата: ' + (lead.pay === 'half' ? '50% + 50%' : '100% передоплата') : null,
     '',
     'Подробиці — в адмінці, розділ «Заявки».'
   ].filter(x => x !== null).join('\n');
@@ -241,6 +242,7 @@ export default async function handler(req, res) {
       : [],
 
     delivery: clean(body.delivery, 200),
+    pay:    body.pay === 'full' || body.pay === 'half' ? body.pay : '',
     hold:   Math.round(Number(body.hold) || 0) || null,
     utm:    рекламні(body.utm),
     came:   ['facebook', 'instagram', 'google', 'site'].includes(body.came) ? body.came : '',

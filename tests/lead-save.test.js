@@ -191,3 +191,11 @@ test('the lead keeps its first-screen A/B variant, and drops anything else', asy
   assertSaved(await submit({ ...body, rid: 'третій', ab: 'c' }));
   assert.equal(JSON.parse(leads[0]).ab, '');
 });
+
+test('the lead keeps the payment choice, and drops anything else', async () => {
+  assertSaved(await submit({ ...body, pay: 'half' }));
+  assert.equal(JSON.parse(leads[0]).pay, 'half');
+  leads.length = 0; keys.clear();
+  assertSaved(await submit({ ...body, rid: 'оплата-2', pay: 'card' }));
+  assert.equal(JSON.parse(leads[0]).pay, '');
+});

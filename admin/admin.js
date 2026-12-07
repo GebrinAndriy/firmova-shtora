@@ -1505,6 +1505,7 @@ function leadDetail(l) {
       факт('Що саме', l.kind) +
       факт('Джерело', l.source) +
       факт('Доставка', l.delivery) +
+      факт('Оплата', ОПЛАТА[l.pay] || '') +
       факт('Фіксація знижки', l.hold ? l.hold + ' ' + скільки(l.hold, 'день', 'дні', 'днів') : '') +
       факт('Разом', l.individual ? 'індивідуальна — порахувати менеджеру'
                                   : (l.total ? грн(l.total) + ' грн' : '')) +
@@ -1521,6 +1522,8 @@ function leadDetail(l) {
 }
 
 const ПРИЙШЛА = { facebook: 'Facebook', instagram: 'Instagram', google: 'Google', site: 'іншого сайту' };
+
+const ОПЛАТА = { full: '100% передоплата', half: '50% + 50%' };
 
 function статусПікер(id, зараз) {
   return пікер('lead', id, зараз, STATUS, STCLASS);
@@ -1671,7 +1674,7 @@ function leadCard(l) {
   const ш = штори(l);
   const умова = l.hold
     ? 'Зафіксувати знижку на ' + l.hold + ' ' + скільки(l.hold, 'день', 'дні', 'днів')
-    : (l.delivery || '');
+    : [l.delivery, ОПЛАТА[l.pay] ? 'оплата: ' + ОПЛАТА[l.pay] : ''].filter(Boolean).join(' · ');
   const сума = l.individual ? 'індивідуальна' : (l.total ? грн(l.total) + ' грн' : '');
 
   return '<article class="lead lead--m' + (розкриті.has(l.id) ? ' open' : '') +
