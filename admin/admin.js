@@ -993,6 +993,13 @@ function renderContacts() {
         field('Графік роботи', 'schedule', draft.schedule) +
       '</div></div>' +
 
+    '<div class="card"><h3>Відгуки</h3>' +
+      '<p class="hint">Після оформлення замовлення людина бачить кнопку «Відгуки наших клієнтів у Viber». ' +
+      'Вставте сюди посилання-запрошення в групу (https://invite.viber.com/…). Порожнє поле — кнопки немає.</p>' +
+      '<div class="grid">' +
+        field('Посилання на групу з відгуками', 'links.reviews', l.reviews && l.reviews !== '#' ? l.reviews : '') +
+      '</div></div>' +
+
     '<div class="card"><h3>Соцмережі та месенджери</h3>' +
       '<p class="hint">Вставте посилання (https://…) — іконка зʼявиться в підвалі. Для <b>Telegram</b> і ' +
       '<b>Viber</b> можна просто вписати <b>номер телефону</b> (напр. +380 95 904 87 45), у Telegram ще й ' +

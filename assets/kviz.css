@@ -153,6 +153,9 @@
 
 .kv-thanks{text-align:center;padding:60px 20px;display:none}
 .kv-thanks.on{display:block}
+.kv-thanks-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.kv-thanks-act .btn[hidden]{display:none}
+@media(max-width:560px){ .kv-thanks-act .btn{flex:1 1 100%;justify-content:center} }
 .kv-thanks .ic{width:76px;height:76px;border-radius:50%;background:var(--terra-bg);color:var(--green);
   display:grid;place-items:center;font-size:34px;margin:0 auto 20px}
 

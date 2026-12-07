@@ -10,6 +10,8 @@ const CFG = {
     telegram:   "#",
     viberChat:  "#",
     viberGroup: "#",
+    // the «Відгуки наших клієнтів у Viber» button after an order; empty = no button
+    reviews:    "https://invite.viber.com/?g2=AQAFjOGqNNil6kyixfWfgeu368yUUJG9VYdewfvzCWbhK8Wjnd%2FwVvYxqEDgLpIW",
     tiktok:     "#",
     youtube:    "#"
   },

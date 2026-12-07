@@ -1173,6 +1173,13 @@ function showThanks(title, text){
   const t = $('#kvThanksTitle'), x = $('#kvThanksText');
   if(t) t.textContent = title;
   if(x) x.textContent = text;
+  // Reviews in the Viber group: a button the visitor may press, never an automatic jump.
+  const rev = $('#kvReviews'), url = String((CFG.links || {}).reviews || '').trim();
+  if(rev){
+    const ok = /^https:\/\//i.test(url);
+    rev.hidden = !ok;
+    if(ok) rev.href = url;
+  }
 
   надіслано = true;
   cart = []; curAdded = false; curIdx = -1; requestIds.clear();
