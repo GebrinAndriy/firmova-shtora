@@ -521,6 +521,23 @@ html[data-ab="b"] .roll-page .rhero{display:none}
 .bhero .fhero-in .eyeb2{letter-spacing:.14em;color:#F3E7D8}
 .bhero .hero-claim .tr::before{border-color:#EFB06A}
 .bhero .btn-hot{display:inline-flex;align-items:center;justify-content:center}
+/* Phones: the block was centred in a screen-high sticky box, so a long headline pushed it
+   up under the header and down under the scroll hint. Start it under the header instead
+   (the promo bar above pushes the box 40px down), keep it compact, and drop the hint and
+   the chain, which sat on the buttons. */
 @media(max-width:760px){
-  .bhero .hero-claim{flex-direction:column;gap:7px}
+  .roll-page .bhero .fhero-in{justify-content:flex-start;padding:96px 18px 64px}
+  .roll-page .bhero .fhero-in .eyeb2{margin-bottom:12px;padding:6px 13px;font-size:10px}
+  .roll-page .bhero .fhero-in h1{font-size:clamp(25px,7.4vw,32px);line-height:1.1;max-width:none}
+  .roll-page .bhero .fhero-in p{font-size:14px;line-height:1.45;margin:10px 0 12px}
+  .bhero .hero-claim{flex-direction:column;gap:4px;margin:0 0 16px}
+  .bhero .hero-claim .tr{font-size:12.5px}
+  .roll-page .bhero .fhero-cta{gap:8px}
+  .roll-page .bhero .fhero-cta .btn{padding:14px 20px;font-size:15px}
+  .roll-page .bhero .fhint,.roll-page .bhero .fchain{display:none}
+}
+@media(max-width:760px) and (max-height:680px){
+  .roll-page .bhero .fhero-in{padding-top:88px}
+  .roll-page .bhero .fhero-in .eyeb2{display:none}
+  .roll-page .bhero .fhero-in h1{font-size:clamp(23px,6.8vw,28px)}
 }
