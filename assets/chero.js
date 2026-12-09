@@ -53,6 +53,7 @@
       seam.setAttribute('transform', `translate(0 ${Math.sin(angle) * rollR * .82})`);
       seam.style.opacity = String(Math.max(0, Math.cos(angle)) * .65);
       dim.style.setProperty('--light-front', `${lightFront}%`);
+      hero.classList.toggle('is-up', value <= 1);
       if(geo){
         msg.style.left = `${geo.left + geo.width * 1081 / 1673}px`;
         msg.style.top = `${geo.top + geo.height * .46}px`;
