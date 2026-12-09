@@ -667,13 +667,13 @@ html[data-theme=light] .roll-page header.solid .navf{background:color-mix(in srg
   .roll-page .rhero{padding-top:calc(var(--hh) + clamp(40px,7vh,96px))}
   .roll-page .bhero .fhero-in{padding-top:calc(var(--hh) + clamp(36px,6vh,90px))}
   .roll-page .chero-in{padding-top:calc(var(--hh) + 18px)}
-  /* C: the window stays where it was; the strip above it continues the wall in the photo's
-     top-edge colours (wall, then the wood panel on the right) behind the blurred header. */
-  .chero-stage{top:calc(var(--hh) - 24px)}
-  .chero::before{content:'';position:absolute;z-index:0;top:0;left:50%;height:calc(var(--hh) - 24px);
-    width:max(100%,177.98svh);transform:translateX(-46%);pointer-events:none;
-    background:linear-gradient(90deg,#a48a73 0%,#9b876b 6%,#ad947a 12%,#b39a80 25%,#b69c83 50%,
-      #b39a80 62%,#b1987f 70%,#b89f85 81%,#926f52 87%,#563117 94%,#573419 100%)}
+  /* C: the window stays where it was; above it the photo simply fades into the dark page under
+     the glass header (the photo has nothing above the window to show there). The stage is also
+     wide enough that its shift never leaves a dark gap on the left of wide screens. */
+  .chero-stage{top:calc(var(--hh) - 14px);width:max(109%,177.98svh)}
+  /* (an overlay, not a CSS mask: a mask on this stage stops Chrome drawing the photo) */
+  .chero-stage::after{content:'';position:absolute;left:0;right:0;top:0;height:26px;pointer-events:none;
+    background:linear-gradient(#1A140F,rgba(26,20,15,0))}
 }
 /* Tablets (header floats over the hero): keep B's top line clear of the header. */
 @media(min-width:761px) and (max-width:900px){
