@@ -648,3 +648,36 @@ html[data-ab="c"] .roll-page .rhero{display:none}
   .roll-page .bhero .fhero-in{justify-content:flex-start;padding-top:clamp(36px,6vh,90px)}
   .roll-page .bhero .hero-claim{margin:18px 0 22px}
 }
+
+/* Home page: the first screen runs up under the header, and the header is frosted glass, so the
+   photo shows through it blurred. --hh is the header's height (padding 14 + bar + 14). */
+.roll-page{--hh:96px}
+@media(max-width:1100px){.roll-page{--hh:92px}}
+.roll-page header .navf,.roll-page.solid-head header .navf,.roll-page header.solid .navf{
+  background:color-mix(in srgb,var(--head-bg) 40%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.28)}
+/* Light theme: the bar's text is dark, so the glass stays light enough to read it over the dark photo. */
+html[data-theme=light] .roll-page header .navf,html[data-theme=light] .roll-page.solid-head header .navf,
+html[data-theme=light] .roll-page header.solid .navf{background:color-mix(in srgb,var(--head-bg) 74%,transparent);
+  border-color:rgba(255,255,255,.5)}
+@media(min-width:901px){
+  .roll-page header{margin-bottom:calc(-1 * var(--hh))}
+  .roll-page .rhero{padding-top:calc(var(--hh) + clamp(40px,7vh,96px))}
+  .roll-page .bhero .fhero-in{padding-top:calc(var(--hh) + clamp(36px,6vh,90px))}
+  .roll-page .chero-in{padding-top:calc(var(--hh) + 18px)}
+  /* C: the window stays where it was; the strip above it continues the wall in the photo's
+     top-edge colours (wall, then the wood panel on the right) behind the blurred header. */
+  .chero-stage{top:calc(var(--hh) - 24px)}
+  .chero::before{content:'';position:absolute;z-index:0;top:0;left:50%;height:calc(var(--hh) - 24px);
+    width:max(100%,177.98svh);transform:translateX(-46%);pointer-events:none;
+    background:linear-gradient(90deg,#a48a73 0%,#9b876b 6%,#ad947a 12%,#b39a80 25%,#b69c83 50%,
+      #b39a80 62%,#b1987f 70%,#b89f85 81%,#926f52 87%,#563117 94%,#573419 100%)}
+}
+/* Tablets (header floats over the hero): keep B's top line clear of the header. */
+@media(min-width:761px) and (max-width:900px){
+  .roll-page .bhero .fhero-in{padding-top:116px}
+}
+/* B on short screens: the «Прокрутіть» hint has no room under the buttons. */
+@media(min-width:761px) and (max-height:860px){.roll-page .bhero .fhint{display:none}}

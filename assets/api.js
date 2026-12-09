@@ -136,7 +136,7 @@ const SETTINGS_CACHE = 'fsh_settings_v1';
 // decided its variant from the cached settings before this arrived; follow the admin.
 function абЗНалаштувань(){
   const h = document.documentElement;
-  if(!h.hasAttribute('data-ab') || /[?&]ab=[abc](&|$)/.test(location.search)) return;
+  if(!h.hasAttribute('data-ab') || /[?&]ab=[abc](&|$)/i.test(location.search)) return;
   const mode = typeof CFG !== 'undefined' ? CFG.abHero : '';
   if(mode !== 'a' && mode !== 'b' && mode !== 'c') return;
   h.removeAttribute('data-ab-test');
