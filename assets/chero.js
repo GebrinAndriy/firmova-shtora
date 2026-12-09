@@ -22,7 +22,7 @@
     hero.querySelectorAll('image[data-href]').forEach(el => { if(!el.getAttribute('href')) el.setAttribute('href', el.dataset.href); });
     const stage = $('.chero-stage'), control = $('.chero-ctl'), grip = $('.chero-grip'), msg = $('.chero-msg'),
           cloth = $('.chero-cloth'), outline = $('.chero-outline'), dim = $('.chero-dim'), rail = $('.chero-rail'),
-          roll = $('.chero-roll'), end = $('.chero-end'), seam = $('.chero-seam'), msgSrc = $('.chero-msg-src');
+          roll = $('.chero-roll'), end = $('.chero-end'), seam = $('.chero-seam'), msgSrc = $('.chero-msg-src'), msgTx = $('.chero-msg-tx');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0, target = 0, frame = 0, last = 0, drag = null, geo = null, status = '';
 
@@ -67,7 +67,7 @@
       const next = value >= 99.9 ? 'closed' : value <= 3 ? 'open' : 'moving';
       if(status !== next){
         status = next;
-        msg.textContent = next === 'closed' ? ((msgSrc && msgSrc.textContent.trim()) || 'Тепер лише ви.') : '';
+        msgTx.textContent = next === 'closed' ? ((msgSrc && msgSrc.textContent.trim()) || 'Тепер лише ви.') : '';
         hero.classList.toggle('is-private', next === 'closed');
       }
       grip.classList.toggle('is-closed', value >= 97);

@@ -354,7 +354,10 @@ function fshRenderText(el, val){
 }
 function fshSetImg(el, url){
   if(!url) return;
-  el.src = url;
+  // An image waiting to be loaded later (variant C keeps its pictures in data-src until it is shown)
+  // gets the new address there, so visitors of other variants don't download it.
+  if(el.hasAttribute('data-src') && !el.getAttribute('src')) el.dataset.src = url;
+  else el.src = url;
   el.removeAttribute('srcset');
   const pic = el.closest('picture');
   if(pic) pic.querySelectorAll('source').forEach(x => x.remove());
