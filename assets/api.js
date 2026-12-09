@@ -71,7 +71,7 @@
   let вКадрі = false;
   try{ вКадрі = window.top !== window; }catch(e){ вКадрі = true; }
   window.fshAb = function(){
-    try{ const v = sessionStorage.getItem('fsh_ab_s'); return v === 'a' || v === 'b' ? v : ''; }catch(e){ return ''; }
+    try{ const v = sessionStorage.getItem('fsh_ab_s'); return /^[abc]$/.test(v || '') ? v : ''; }catch(e){ return ''; }
   };
   window.fshStep = function(step){
     if(вКадрі || КРОКИ.indexOf(step) === -1) return;
@@ -91,7 +91,7 @@
       ab = h.getAttribute('data-ab-test') ? (h.getAttribute('data-ab') || '') : '';
       try{ if(ab) sessionStorage.setItem('fsh_ab_s', ab); }catch(e){}
     }
-    if(ab === 'a' || ab === 'b') дані.ab = ab;
+    if(/^[abc]$/.test(ab || '')) дані.ab = ab;
     if(step === 'visit'){
       try{ дані.via = window.fshVia ? window.fshVia() : 'direct'; }catch(e){}
       дані.dev = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ? 'm' : 'd';
@@ -136,9 +136,9 @@ const SETTINGS_CACHE = 'fsh_settings_v1';
 // decided its variant from the cached settings before this arrived; follow the admin.
 function абЗНалаштувань(){
   const h = document.documentElement;
-  if(!h.hasAttribute('data-ab') || /[?&]ab=[ab](&|$)/.test(location.search)) return;
+  if(!h.hasAttribute('data-ab') || /[?&]ab=[abc](&|$)/.test(location.search)) return;
   const mode = typeof CFG !== 'undefined' ? CFG.abHero : '';
-  if(mode !== 'a' && mode !== 'b') return;
+  if(mode !== 'a' && mode !== 'b' && mode !== 'c') return;
   h.removeAttribute('data-ab-test');
   if(h.getAttribute('data-ab') === mode) return;
   h.setAttribute('data-ab', mode);

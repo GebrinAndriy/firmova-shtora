@@ -225,7 +225,7 @@ def bake_page(page, s, check):
 def ab_mode(html, s):
     # index.html decides the first-screen A/B variant before any script runs; its
     # default mode (for visitors with no cached settings) follows the admin's choice.
-    mode = s.get('abHero') if s.get('abHero') in ('test', 'a', 'b') else 'test'
+    mode = s.get('abHero') if s.get('abHero') in ('test', 'a', 'b', 'c') else 'test'
     return re.sub(r"/\*ab-mode\*/'[a-z]+'/\*/ab-mode\*/", "/*ab-mode*/'" + mode + "'/*/ab-mode*/", html)
 
 

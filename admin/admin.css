@@ -415,6 +415,8 @@ html[data-theme="dark"] .st-call{color:var(--acc)}
   border-bottom:1px solid var(--line)}
 .ab-tbl td{padding:9px 10px;border-bottom:1px solid var(--line-s);white-space:nowrap}
 .ab-tbl td small{display:inline-block;margin-left:7px;color:var(--muted);font-size:12px}
+.ab-tbl td > div{margin-top:4px}
+.ab-tbl td{vertical-align:top}
 .ab-tbl tr.ab-base td{color:var(--muted)}
 .ab-tbl tr.ab-main td{background:var(--acc-bg)}
 .ab-tbl tr.ab-main td:first-child{font-weight:700}

@@ -2227,8 +2227,8 @@ function сумаВоронки(рядки, дж, вар) {
 }
 
 // ── A/B test of the home page's first screen ───────────────────────────────────
-const АБ_РЕЖИМИ = [['test', 'Тест 50/50'], ['a', 'Усім A'], ['b', 'Усім B']];
-const АБ_НАЗВИ = { a: 'A · як зараз', b: 'B · штора, що опускається' };
+const АБ_РЕЖИМИ = [['test', 'Тест A/B/C'], ['a', 'Усім A'], ['b', 'Усім B'], ['c', 'Усім C']];
+const АБ_НАЗВИ = { a: 'A · як зараз', b: 'B · штора при прокрутці', c: 'C · штора за ручку' };
 
 // Two-proportion z-test: is B's rate really different from A's (95%)?
 function абРізниця(xa, na, xb, nb) {
@@ -2241,44 +2241,45 @@ function абРізниця(xa, na, xb, nb) {
 
 function абКартка(d) {
   const режим = (draft && draft.abHero) || 'test';
-  const A = сумаВоронки(d.days, воронкаДж, 'a'), B = сумаВоронки(d.days, воронкаДж, 'b');
+  const В = { a: сумаВоронки(d.days, воронкаДж, 'a'), b: сумаВоронки(d.days, воронкаДж, 'b'),
+              c: сумаВоронки(d.days, воронкаДж, 'c') };
   const відс = (x, n) => n ? (x / n * 100).toFixed(x / n < 0.1 ? 1 : 0) + '%' : '—';
+  // How variant v compares with A on step k (as a share of those who saw the first screen).
+  const проти = (v, k) => {
+    const р = абРізниця(В.a[k], В.a.visit, В[v][k], В[v].visit);
+    if (р.мало || р.відн == null) return '<span class="ab-v ab-v--wait">мало даних</span>';
+    const знак = р.відн >= 0 ? '+' : '−', на = Math.round(Math.abs(р.відн) * 100);
+    return р.надійно
+      ? '<span class="ab-v ab-v--' + (р.відн >= 0 ? 'win' : 'lose') + '">' + знак + на + '% · надійно</span>'
+      : '<span class="ab-v ab-v--wait">' + знак + на + '% · поки випадково</span>';
+  };
   const рядки = ВОРОНКА.map(([k, назва], i) => {
-    if (!i) return '<tr class="ab-base"><td>Побачили перший екран</td><td><b>' + грн(A.visit) + '</b></td>' +
-      '<td><b>' + грн(B.visit) + '</b></td><td></td></tr>';
-    const р = абРізниця(A[k], A.visit, B[k], B.visit);
-    let висновок;
-    if (р.мало) висновок = '<span class="ab-v ab-v--wait">мало даних</span>';
-    else if (р.відн == null) висновок = '<span class="ab-v ab-v--wait">—</span>';
-    else {
-      const знак = р.відн >= 0 ? '+' : '−', на = Math.round(Math.abs(р.відн) * 100);
-      висновок = р.надійно
-        ? '<span class="ab-v ab-v--' + (р.відн >= 0 ? 'win' : 'lose') + '">B ' + знак + на + '% · надійно</span>'
-        : '<span class="ab-v ab-v--wait">B ' + знак + на + '% · поки випадково</span>';
-    }
+    if (!i) return '<tr class="ab-base"><td>Побачили перший екран</td>' +
+      ['a', 'b', 'c'].map(v => '<td><b>' + грн(В[v].visit) + '</b></td>').join('') + '</tr>';
     return '<tr' + (k === 'calc' ? ' class="ab-main"' : '') + '><td>' + esc(назва) + '</td>' +
-      '<td>' + грн(A[k]) + '<small>' + відс(A[k], A.visit) + '</small></td>' +
-      '<td>' + грн(B[k]) + '<small>' + відс(B[k], B.visit) + '</small></td>' +
-      '<td>' + висновок + '</td></tr>';
+      ['a', 'b', 'c'].map(v => '<td>' + грн(В[v][k]) + '<small>' + відс(В[v][k], В[v].visit) + '</small>' +
+        (v === 'a' ? '' : '<div>' + проти(v, k) + '</div>') + '</td>').join('') + '</tr>';
   }).join('');
   return '<div class="card ab-card"><div class="ab-head"><h3>A/B-тест першого екрана головної</h3>' +
       '<div class="seg" id="abMode">' + АБ_РЕЖИМИ.map(([v, t]) =>
         '<button type="button" data-ab="' + v + '"' + (v === режим ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div></div>' +
-    '<p class="hint">Половина тих, хто заходить на головну, бачить перший екран як зараз (A), половина — штору, ' +
-      'що опускається під час прокрутки (B). Кожна людина завжди бачить свій варіант. Порівнюємо, яка частка ' +
-      'з них доходить до кожного кроку. Головне — «Відкрили калькулятор»: там відповідь буде найшвидше. ' +
-      '«Надійно» зʼявляється, коли різниця вже не схожа на випадковість.' +
+    '<p class="hint">Ті, хто заходить на головну, порівну діляться між трьома першими екранами: як зараз (A), ' +
+      'штора, що опускається під час прокрутки (B), і штора, яку людина сама тягне за ручку (C). Кожна людина ' +
+      'завжди бачить свій варіант. У B і C — різниця від A. Головне — «Відкрили калькулятор»: там відповідь ' +
+      'буде найшвидше. Варіант C додано пізніше, тож порівнюйте всі три за дні після його запуску.' +
       (режим === 'test' ? '' : ' <b>Зараз тест на паузі: усі бачать варіант ' + режим.toUpperCase() + '.</b>') + '</p>' +
     '<div class="ab-look">Подивитися: <a href="/index.html?ab=a" target="_blank" rel="noopener">варіант A</a> · ' +
-      '<a href="/index.html?ab=b" target="_blank" rel="noopener">варіант B</a>' +
+      '<a href="/index.html?ab=b" target="_blank" rel="noopener">варіант B</a> · ' +
+      '<a href="/index.html?ab=c" target="_blank" rel="noopener">варіант C</a>' +
       ' <span>(перегляд за цими посиланнями не рахується)</span></div>' +
-    '<div class="fn-tbl-wrap"><table class="ab-tbl"><thead><tr><th>Крок</th><th>' + АБ_НАЗВИ.a + '</th><th>' +
-      АБ_НАЗВИ.b + '</th><th>Різниця B від A</th></tr></thead><tbody>' + рядки + '</tbody></table></div>' +
+    '<div class="fn-tbl-wrap"><table class="ab-tbl"><thead><tr><th>Крок</th>' +
+      ['a', 'b', 'c'].map(v => '<th>' + АБ_НАЗВИ[v] + '</th>').join('') +
+      '</tr></thead><tbody>' + рядки + '</tbody></table></div>' +
   '</div>';
 }
 
 async function абЗмінитиРежим(v) {
-  if (!['test', 'a', 'b'].includes(v)) return;
+  if (!['test', 'a', 'b', 'c'].includes(v)) return;
   const було = draft.abHero;
   draft.abHero = v;
   try { await saveNow('abHero'); }
@@ -2375,7 +2376,7 @@ function renderFunnel() {
         (воронкаКінець ? '<button type="button" class="fn-today" id="fnToday">Сьогодні</button>' : '') +
       '</div>' +
       '<div class="seg" id="fnVar" title="Варіант першого екрана головної (A/B-тест)">' +
-        [['', 'Усі'], ['a', 'Варіант A'], ['b', 'Варіант B']].map(([v, t]) =>
+        [['', 'Усі'], ['a', 'Варіант A'], ['b', 'Варіант B'], ['c', 'Варіант C']].map(([v, t]) =>
         '<button type="button" data-var="' + v + '"' + (v === воронкаВар ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>' +
       '<div class="seg" id="fnSrc">' + [['', 'Усі'], ['ads', 'З Facebook / Instagram'], ['other', 'Інші']].map(([v, t]) =>
         '<button type="button" data-src="' + v + '"' + (v === воронкаДж ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>' +
@@ -2658,6 +2659,7 @@ async function renderTg() {
 const BUILDER_PAGES = [
   { id: 'index', url: '/index.html?ab=a',       name: 'Головна · A' },
   { id: 'index-b', url: '/index.html?ab=b',     name: 'Головна · B (штора)' },
+  { id: 'index-c', url: '/index.html?ab=c',     name: 'Головна · C (штора за ручку)' },
   { id: 'kviz',  url: '/kviz.html?line=roller', name: 'Калькулятор' },
   { id: 'blog',  url: '/blog.html',             name: 'Блог' },
   { id: 'umovy', url: '/umovy.html',            name: 'Умови' }

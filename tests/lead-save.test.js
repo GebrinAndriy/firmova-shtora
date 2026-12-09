@@ -189,6 +189,9 @@ test('the lead keeps its first-screen A/B variant, and drops anything else', asy
   assert.equal(JSON.parse(leads[0]).ab, 'b');
   leads.length = 0; keys.clear();
   assertSaved(await submit({ ...body, rid: 'третій', ab: 'c' }));
+  assert.equal(JSON.parse(leads[0]).ab, 'c');
+  leads.length = 0; keys.clear();
+  assertSaved(await submit({ ...body, rid: 'четвертий', ab: 'd' }));
   assert.equal(JSON.parse(leads[0]).ab, '');
 });
 

@@ -246,7 +246,7 @@ export default async function handler(req, res) {
     hold:   Math.round(Number(body.hold) || 0) || null,
     utm:    рекламні(body.utm),
     came:   ['facebook', 'instagram', 'google', 'site'].includes(body.came) ? body.came : '',
-    ab:     body.ab === 'a' || body.ab === 'b' ? body.ab : '',
+    ab:     ['a', 'b', 'c'].includes(body.ab) ? body.ab : '',
 
     ga_cid: clean(body.ga_cid, 60),
 

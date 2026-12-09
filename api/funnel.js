@@ -14,7 +14,7 @@ const ДЖЕРЕЛА = ['ads', 'other'];
 export const ШЛЯХИ = ['ad', 'facebook', 'instagram', 'google', 'site', 'direct'];
 const ПРИСТРОЇ = ['m', 'd'];
 // A/B test of the home page's first screen: steps are also counted per variant.
-export const ВАРІАНТИ = ['a', 'b'];
+export const ВАРІАНТИ = ['a', 'b', 'c'];
 const БОТИ = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|externalhit|python|curl|wget|node-fetch/i;
 const ДНІ = [1, 7, 30, 90];
 // When the counter started: leads made before it have no matching visits, so the

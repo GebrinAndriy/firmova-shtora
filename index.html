@@ -23,18 +23,19 @@
 <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // A/B test of the first screen ("hero1"): 'a' = the current hero, 'b' = the scrolling
-// roller blind. Decided before the first paint so nothing flickers. The mode comes from
+// roller blind, 'c' = a blind the visitor pulls down over a window with a passer-by. Decided before the first paint so nothing flickers. The mode comes from
 // the admin («Воронка»): 'test' splits visitors 50/50 and keeps each one on their variant,
-// 'a' / 'b' shows one variant to everyone. ?ab=a / ?ab=b previews a variant without
+// 'a' / 'b' / 'c' shows one variant to everyone. ?ab=a|b|c previews a variant without
 // counting it. The default below is rewritten by tools/bake_settings.py.
 (function(){var h=document.documentElement,v='a',forced=0,mode=/*ab-mode*/'test'/*/ab-mode*/;
-try{var c=JSON.parse(localStorage.getItem('fsh_settings_v1')||'null');if(c&&/^(test|a|b)$/.test(c.abHero))mode=c.abHero;}catch(e){}
-try{var q=(location.search.match(/[?&]ab=([ab])(&|$)/)||[])[1];
+try{var c=JSON.parse(localStorage.getItem('fsh_settings_v1')||'null');if(c&&/^(test|a|b|c)$/.test(c.abHero))mode=c.abHero;}catch(e){}
+try{var q=(location.search.match(/[?&]ab=([abc])(&|$)/)||[])[1];
 if(q){v=q;forced=1}else if(mode!=='test'){v=mode}else{
 var s=JSON.parse(localStorage.getItem('fsh_ab')||'null');
-if(s&&s.t==='hero1'&&(s.v==='a'||s.v==='b'))v=s.v;
-else{v=Math.random()<.5?'b':'a';localStorage.setItem('fsh_ab',JSON.stringify({t:'hero1',v:v}))}}}catch(e){}
+if(s&&s.t==='hero1'&&/^[abc]$/.test(s.v))v=s.v;
+else{v='abc'.charAt(Math.floor(Math.random()*3));localStorage.setItem('fsh_ab',JSON.stringify({t:'hero1',v:v}))}}}catch(e){}
 h.setAttribute('data-ab',v);
+if(v==='c'){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/c-room.webp?v=2';l.type='image/webp';document.head.appendChild(l);}
 if(mode==='test'&&!forced)h.setAttribute('data-ab-test','hero1');})();
 </script>
 <script>
@@ -48,7 +49,7 @@ try{document.documentElement.setAttribute('data-theme',
 <link rel="stylesheet" href="assets/sand.css?v=317">
 <link rel="stylesheet" href="assets/final.css?v=317">
 <link rel="stylesheet" href="assets/pro.css?v=317">
-<link rel="stylesheet" href="assets/roll.css?v=319">
+<link rel="stylesheet" href="assets/roll.css?v=323">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org","@type":"HomeAndConstructionBusiness",
@@ -131,6 +132,52 @@ try{document.documentElement.setAttribute('data-theme',
     <div class="fhint" id="fhint" aria-hidden="true"><span>прокрутіть</span><span class="ln"></span></div>
   </div>
 </article>
+
+<aside class="chero" id="cHero" aria-label="Рулонні штори під ваш розмір">
+  <div class="chero-stage" aria-hidden="true">
+    <picture>
+      <source data-srcset="assets/c-room-1100.webp?v=2 1100w, assets/c-room.webp?v=2 1673w" sizes="(max-width:899px) 1000px, 100vw" type="image/webp">
+      <img class="chero-room" data-img="rulonni.c.room" data-src="assets/c-room.jpg?v=2" alt="" width="1673" height="940" decoding="async">
+    </picture>
+    <div class="chero-dim"></div>
+    <svg class="chero-mech" viewBox="0 0 1673 940" preserveAspectRatio="none">
+      <defs>
+        <clipPath id="cAperture"><path d="M860 108.1 L1302 51.7 L1302 782.08 L860 770.8Z"/></clipPath>
+        <clipPath id="cEdge"><path class="chero-outline" d="M860 108.1 L1302 51.7 L1302 782.08 L860 770.8Z"/></clipPath>
+        <linearGradient id="cRoll" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2A1E14"/><stop offset=".32" stop-color="#8A6A4C"/><stop offset=".62" stop-color="#5A4230"/><stop offset="1" stop-color="#1E150E"/></linearGradient>
+      </defs>
+      <g clip-path="url(#cAperture)"><g clip-path="url(#cEdge)"><svg class="chero-cloth" x="860" y="51" width="442" height="732" viewBox="0 0 442 732" preserveAspectRatio="none"><image class="chero-cloth-src" data-href="assets/c-cloth.webp?v=2" width="442" height="732"/></svg></g></g>
+      <path class="chero-rail" d="M860 770.8 L1302 782.08" fill="none" stroke="#3A2C20" stroke-width="8"/>
+      <!-- the pot, plant, bowl and books stand on the sill in front of the glass: drawn over the blind -->
+      <image class="chero-sill" data-href="assets/c-sill.webp?v=1" x="840" y="630" width="190" height="170" clip-path="url(#cAperture)"/>
+      <g transform="translate(859 96) rotate(-7.27)"><rect class="chero-roll" x="0" y="-11" width="447" height="22" rx="9" fill="url(#cRoll)"/><path class="chero-seam" d="M4 0H443" stroke="#E8CFA8" stroke-opacity=".25" stroke-width="1"/><ellipse class="chero-end" cx="447" cy="0" rx="4" ry="11" fill="#3A2C20" stroke="#C9A77C" stroke-width="2"/></g>
+    </svg>
+  </div>
+  <div class="chero-shade" aria-hidden="true"></div>
+
+  <div class="wrap chero-in">
+    <div class="rhero-card">
+      <span class="rhero-eyeb"><i></i>Акція <span data-promo-pct>−40%</span> на тканину</span>
+      <h1 data-txt="rulonni.top.1" data-rich>Рулонні штори<br><em>під ваш розмір</em> <br>по акційній ціні з повною<br> оплатою на рахунок    <em>від виробника №1</em></h1>
+      <p data-txt="rulonni.top.2">Знайдете дешевше, повернемо подвійну різницю</p>
+      <div class="rhero-cta">
+        <a href="kviz.html?line=roller" class="btn btn-p" data-txt="rulonni.c.btn1">Порахувати ціну</a>
+        <a href="#kolir" class="btn btn-o" data-txt="rulonni.c.btn2">Подивитись тканини</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="chero-msg" aria-live="polite"></p>
+  <span class="chero-msg-src" data-txt="rulonni.c.msg" hidden>Тепер лише ви.</span>
+  <div class="chero-ctl" hidden>
+    <div class="chero-grip" role="slider" tabindex="0" aria-label="Опустити штору" aria-orientation="vertical"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Штора відкрита" aria-describedby="cHeroHow">
+      <span class="chero-grip-label" data-txt="rulonni.c.pull">Потягніть вниз</span>
+      <span class="chero-grip-arrow" aria-hidden="true">↓</span>
+    </div>
+  </div>
+  <p id="cHeroHow" class="sr-only">Потягніть нижню планку штори вниз або вгору. Стрілки змінюють положення на 5%, Home відкриває, End закриває. Або торкніться захвату, щоб відкрити чи закрити штору.</p>
+</aside>
 
 <section class="rhero" id="top">
 
@@ -497,14 +544,15 @@ try{document.documentElement.setAttribute('data-theme',
   </div>
 </footer>
 
-<script src="assets/config.js?v=319"></script>
+<script src="assets/config.js?v=320"></script>
 <script src="assets/settings-snapshot.js?v=4578607a"></script>
-<script src="assets/api.js?v=329"></script>
+<script src="assets/api.js?v=331"></script>
 <script src="assets/chat.js?v=317"></script>
 <script src="assets/theme.js?v=317"></script>
 <script src="assets/final.js?v=318"></script>
 <script src="assets/pro.js?v=317"></script>
 <script src="assets/zamir.js?v=317"></script>
+<script src="assets/chero.js?v=3"></script>
 <script>window.API && API.applySettings();</script>
 
 </body>

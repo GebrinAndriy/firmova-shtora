@@ -541,3 +541,97 @@ html[data-ab="b"] .roll-page .rhero{display:none}
   .roll-page .bhero .fhero-in .eyeb2{display:none}
   .roll-page .bhero .fhero-in h1{font-size:clamp(23px,6.8vw,28px)}
 }
+
+/* ── A/B variant C: the visitor pulls a roller blind down over a window with a
+   passer-by outside (the design/homepage-v2 hero), in this page's warm palette.
+   Moving parts are drawn by assets/chero.js. */
+html:not([data-ab="c"]) .chero{display:none}
+html[data-ab="c"] .roll-page .rhero{display:none}
+
+.chero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:640px;max-height:1100px;
+  background:#1A140F;color:#fff;display:flex;align-items:center}
+.chero-stage{position:absolute;top:-24px;left:50%;width:max(100%,177.98svh);aspect-ratio:1673/940;
+  transform:translateX(-46%);z-index:0}
+.chero-stage img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;display:block}
+.chero-stage picture{display:contents}
+/* Dark room, light window: the dim leaves the window opening clear; while the blind comes
+   down the light front moves with it (--light-front, set by chero.js). */
+.chero-dim{position:absolute;inset:0;background:#1A140F;opacity:.62;
+  clip-path:polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,51.4% 11.5%,77.8% 5.5%,77.8% 83.2%,51.4% 82%,51.4% 11.5%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--light-front,140%) - 35%),transparent calc(var(--light-front,140%) + 35%));
+  mask-image:linear-gradient(to bottom,#000 calc(var(--light-front,140%) - 35%),transparent calc(var(--light-front,140%) + 35%))}
+.chero-mech{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chero-rail{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.chero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(26,20,15,.92) 0%,rgba(26,20,15,.72) 30%,rgba(26,20,15,.18) 52%,transparent 64%),
+             linear-gradient(0deg,rgba(26,20,15,.85) 0%,transparent 22%)}
+.chero-in{position:relative;z-index:2;width:100%}
+.chero .rhero-card{max-width:min(600px,48%)}
+.chero .rhero-card h1{font-size:clamp(30px,3.3vw,52px)}
+/* Desktop: start the text near the top, so a long headline pushes the button down into the
+   screen instead of out of it (the hero starts ~140px down, under the promo bar and header). */
+@media(min-width:900px){
+  .chero{align-items:flex-start}
+  .chero-in{padding-top:clamp(36px,7vh,96px)}
+}
+.chero .rhero-cta{margin-bottom:0}
+
+.chero-msg{position:absolute;z-index:2;margin:0;transform:translate(-50%,-42%);pointer-events:none;
+  text-align:center;font-family:var(--font-head);font-size:clamp(26px,2.6vw,46px);font-weight:800;
+  letter-spacing:-.035em;line-height:1.1;color:#F3E7D8;text-shadow:0 2px 24px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility .7s}
+.chero-msg em{font-style:normal;color:#EFB06A}
+.chero.is-private .chero-msg{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+
+.chero-ctl{position:absolute;inset:0;z-index:3;pointer-events:none}
+.chero-grip{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
+  display:grid;place-items:center;background:#EFB06A;color:#2A1A0C;border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  pointer-events:auto;outline-offset:5px}
+.chero-grip:focus-visible{outline:3px solid #EFB06A}
+.chero-grip.is-dragging{cursor:grabbing;background:#F6C98E;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+.chero-grip-arrow{font-size:24px;font-weight:700;line-height:1;transition:transform .3s}
+.chero-grip.is-closed .chero-grip-arrow{transform:rotate(180deg)}
+.chero-grip-label{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+  padding:6px 11px;border-radius:999px;background:rgba(26,20,15,.78);color:#F3E7D8;
+  font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none}
+.chero.has-interacted .chero-grip-label{display:none}
+@keyframes chero-pull{0%,55%,100%{translate:0 0}70%{translate:0 9px}85%{translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  .chero:not(.has-interacted) .chero-grip-arrow{animation:chero-pull 2.3s 1s 3}
+}
+@media(prefers-reduced-motion:reduce){ .chero-msg{transition:none} }
+.chero .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Phones: text and buttons first (so the button is on the first screen), then the window
+   as its own block below, centred on the window opening. */
+@media(max-width:899px){
+  .chero{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:0;max-height:none;padding:92px 0 0}
+  .chero-in{order:0}
+  .chero .rhero-card{max-width:none}
+  .chero .rhero-card h1{font-size:clamp(28px,8vw,40px);margin-bottom:10px}
+  .chero .rhero-card p{font-size:14.5px;margin-bottom:16px}
+  .chero .rhero-eyeb{margin-bottom:14px;padding:7px 14px;font-size:10.5px}
+  .chero .rhero-cta{gap:8px}
+  .chero .rhero-cta .btn{padding:13px 20px;font-size:14.5px}
+  .chero-stage{order:1;position:relative;top:auto;left:50%;flex:none;width:clamp(760px,200vw,1100px);
+    transform:translateX(-64.6%);margin-top:6px;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 92%,transparent);
+    mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 92%,transparent)}
+  .chero-shade{display:none}
+  .chero-grip{width:52px;height:52px}
+  .chero-msg{font-size:clamp(22px,6.4vw,30px)}
+}
+
+/* Laptops (e.g. 1366×768): with the client's long headline (6 lines at 72px) the «Порахувати
+   ціну» button of variants A and B fell below the screen. Cap the headline so the button stays
+   on the first screen; variant C has the same cap above. */
+@media(min-width:900px){
+  .roll-page .rhero-card h1{font-size:clamp(34px,3.9vw,56px)}
+  .roll-page .rhero{align-items:flex-start;padding-top:clamp(40px,7vh,96px)}
+}
+@media(min-width:761px){
+  .roll-page .bhero .fhero-in h1{font-size:clamp(32px,3.6vw,56px);max-width:20ch}
+  .roll-page .bhero .fhero-in{justify-content:flex-start;padding-top:clamp(36px,6vh,90px)}
+  .roll-page .bhero .hero-claim{margin:18px 0 22px}
+}
