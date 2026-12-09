@@ -670,7 +670,13 @@ html[data-theme=light] .roll-page header.solid .navf{background:color-mix(in srg
   /* C: the window stays where it was; above it the photo simply fades into the dark page under
      the glass header (the photo has nothing above the window to show there). The stage is also
      wide enough that its shift never leaves a dark gap on the left of wide screens. */
-  .chero-stage{top:calc(var(--hh) - 14px);width:max(109%,177.98svh)}
+  /* The hero now starts under the header, so it is taller by the header's height (the window and
+     its sill stay on the first screen). The photo keeps its size; on wide, short screens it is
+     pinned to the left edge instead of leaving a dark gap there. */
+  .chero{height:max(calc(100svh + var(--hh)),calc(var(--hh) + 50vw));
+    max-height:max(calc(1100px + var(--hh)),calc(var(--hh) + 50vw))}
+  .chero-stage{top:calc(var(--hh) - 14px);transform:none;
+    left:min(0px,calc(50% - .46 * max(100%,177.98svh)))}
   /* (an overlay, not a CSS mask: a mask on this stage stops Chrome drawing the photo) */
   .chero-stage::after{content:'';position:absolute;left:0;right:0;top:0;height:26px;pointer-events:none;
     background:linear-gradient(#1A140F,rgba(26,20,15,0))}
