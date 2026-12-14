@@ -738,12 +738,22 @@ function openCart(зІсторії, безПодії){
   window.scrollTo({top:0, behavior:'smooth'});
   stickyUpdate();
 }
+// The fabric of the last blind in the cart, so «Додати ще одну штору» starts from the same fabric.
+function lastCartFabric(){
+  const c = cart[cart.length - 1]; if(!c) return '';
+  const bl = Array.isArray(c.blinds) && c.blinds.length ? c.blinds : [c];
+  const id = (bl[bl.length - 1] || {}).fabric || c.fabric || '';
+  return CFG.fabrics.some(f => f.id === id) ? id : '';
+}
+
 function openQuiz(fresh){
   if(sending) return;
   $('#kvCart').style.display = 'none';
   $('#kvQuiz').style.display = '';
   if(fresh){
     cur = blank(); curAdded = false; curIdx = -1; resetForm();
+    const prev = lastCartFabric();
+    if(prev){ cur.fabric = prev; cur.blinds[0].fabric = prev; }
     winNo = cart.length + 1;
     show('fabric');
   }
