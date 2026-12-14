@@ -150,16 +150,25 @@ def render_text(src, el, val):
 
 
 def promo_label(s):
-    cfg = (ROOT / 'assets/config.js').read_text(encoding='utf-8')
-    m = re.search(r'promo:\s*\{[^}]*?percent:\s*([\d.]+)', cfg)
-    p = {'percent': float(m[1]) if m else 0, **(s.get('promo') or {})}
-    if p.get('label'):
-        return str(p['label'])
-    try:
-        pct = float(p.get('percent'))
-    except (TypeError, ValueError):
-        pct = 0
-    return '−' + str(int(pct + 0.5)) + '%' if pct > 0 else '−50%'
+    # The promo bar and hero badges show the top quantity discount («до −30%»), as pro.js promoNow.
+    q = s.get('qtyDiscount')
+    if isinstance(q, dict):
+        on, tiers = bool(q.get('on')), q.get('tiers') or []
+    else:
+        cfg = (ROOT / 'assets/config.js').read_text(encoding='utf-8')
+        m = re.search(r'qtyDiscount:\s*\{\s*on:\s*(true|false),\s*tiers:\s*\[(.*?)\]', cfg, re.S)
+        on = bool(m) and m[1] == 'true'
+        tiers = [{'n': int(a), 'pct': int(b)} for a, b in
+                 re.findall(r'n:\s*(\d+)\s*,\s*pct:\s*(\d+)', m[2])] if m else []
+    pcts = []
+    for t in tiers:
+        try:
+            n, pct = int(round(float(t.get('n')))), int(round(float(t.get('pct'))))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if 2 <= n <= 50 and 0 < pct < 100:
+            pcts.append(pct)
+    return 'до −' + str(max(pcts)) + '%' if on and pcts else ''
 
 
 def set_attr(tag_text, name, value):

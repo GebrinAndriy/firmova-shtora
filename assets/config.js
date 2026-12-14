@@ -16,7 +16,14 @@ const CFG = {
     youtube:    "#"
   },
 
-  promo: { on: true, percent: 50 },
+  // Fabric discount (a crossed-out higher price next to the real one). Switched off for now:
+  // the quantity discount below replaced it. The site ignores it while it is off.
+  promo: { on: false, percent: 50 },
+
+  // Discount for several blinds in one order: from n blinds, pct% off the whole order.
+  // The highest tier reached applies (5 blinds with the tiers below = 30%). Edited in the
+  // admin, «Ціни» → «Знижка за кількість штор».
+  qtyDiscount: { on: true, tiers: [ { n: 2, pct: 10 }, { n: 3, pct: 20 }, { n: 4, pct: 30 } ] },
 
   // A/B test of the home page's first screen: "test" = split, "a" / "b" / "c" = everyone
   // sees that variant. Changed in the admin, tab «Воронка».

@@ -449,7 +449,10 @@ html[data-theme="dark"] .pal-green .kv-mount .tick{color:#0B1F16}
   color:var(--ink)}
 .ck-row--now b{font-family:var(--font-head);font-size:24px;font-weight:800;letter-spacing:-.03em;
   color:var(--terra)}
-.ck-rest{font-size:12.5px;color:var(--faint);line-height:1.45}
+.ck-row--disc[hidden]{display:none}
+.ck-row--disc b{color:var(--terra)}
+.ck-rest{font-size:13px;color:var(--ink);line-height:1.45;background:color-mix(in srgb,var(--terra) 12%,transparent);
+  border-radius:10px;padding:9px 12px}
 .ck-rest:empty{display:none}
 
 .ck-side-act{display:grid;gap:8px;margin-top:18px}
@@ -998,8 +1001,8 @@ html.kv-lock,html.kv-lock body{overflow:hidden}
 .kv-fabimg.touch .ff-hint:has(.ff-hint-mob:empty){visibility:hidden}
 
 body:not(.bld-edit) .ck-row--ship:has(> span:empty):has(> i:empty){display:none}
-body:not(.bld-edit) #kvTotalBox:has(.ck-row--ship > span:empty):has(.ck-row--ship > i:empty) .ck-row--items{display:none}
-body:not(.bld-edit) #kvTotalBox:has(.ck-row--ship > span:empty):has(.ck-row--ship > i:empty) .ck-row--now{border-top:0;margin-top:0;padding-top:0}
+body:not(.bld-edit) #kvTotalBox:has(.ck-row--ship > span:empty):has(.ck-row--ship > i:empty):has(.ck-row--disc[hidden]) .ck-row--items{display:none}
+body:not(.bld-edit) #kvTotalBox:has(.ck-row--ship > span:empty):has(.ck-row--ship > i:empty):has(.ck-row--disc[hidden]) .ck-row--now{border-top:0;margin-top:0;padding-top:0}
 
 .ck-pay-lead{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 12px}
 .ck-pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}

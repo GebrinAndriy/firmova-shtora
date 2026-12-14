@@ -237,19 +237,31 @@ window.fshFabHasTariff = function(fabricId){ return window.fshPickTariff(fabricI
 
 window.fshFabTariffName = function(fabricId){ return window.fshPickTariff(fabricId).name || ''; };
 
+// Fabric discounts are switched off (December 2026): the quantity discount replaced them, so
+// no crossed-out «old» prices anywhere, whatever the saved settings or a fabric's own value say.
 window.fshPromoPct = function(fabricId){
+  return 0;
+};
+// Quantity discount: tiers {n, pct} from the admin, cleaned and sorted by n.
+window.fshQtyTiers = function(){
   const C = (typeof CFG !== 'undefined') ? CFG : {};
-  const f = fabricId && Array.isArray(C.fabrics) ? C.fabrics.find(x => x && x.id === fabricId) : null;
-  if(f && f.promo !== '' && f.promo != null && isFinite(Number(f.promo))){
-    const v = Number(f.promo);
-    return v > 0 && v < 100 ? v : 0;
-  }
-  const p = C.promo || {};
-  if(!p.on) return 0;
-  const pct = Number(p.percent);
-  if(pct > 0 && pct < 100) return pct;
-  const m = Number(p.multiplier) || 0;
-  return m > 1 ? (1 - 1/m) * 100 : 0;
+  const q = C.qtyDiscount || {};
+  if(!q.on || !Array.isArray(q.tiers)) return [];
+  return q.tiers
+    .map(t => ({ n: Math.round(Number(t && t.n)), pct: Math.round(Number(t && t.pct)) }))
+    .filter(t => t.n >= 2 && t.n <= 50 && t.pct > 0 && t.pct < 100)
+    .sort((a, b) => a.n - b.n);
+};
+// The discount, in %, for an order of `blinds` blinds (0 when below the first tier).
+window.fshQtyPct = function(blinds){
+  let pct = 0;
+  for(const t of window.fshQtyTiers()) if(blinds >= t.n) pct = t.pct;
+  return pct;
+};
+// The next tier above `blinds`, for the «add one more blind» hint (null when at the top).
+window.fshQtyNext = function(blinds){
+  const now = window.fshQtyPct(blinds);
+  return window.fshQtyTiers().find(t => t.n > blinds && t.pct > now) || null;
 };
 
 window.fshPromoMult = function(fabricId){

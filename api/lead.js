@@ -52,6 +52,13 @@ function вікно(w, i) {
   };
 }
 
+function знижка(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const pct = число(d.pct, 99);
+  if (!pct) return null;
+  return { pct, blinds: число(d.blinds, 999) || 0, full: ціна(d.full) };
+}
+
 const UTM_КЛЮЧІ = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'ttclid'];
 function рекламні(v) {
   const out = {};
@@ -98,6 +105,8 @@ async function toTelegram(lead) {
     lead.individual
       ? `Сума: <b>індивідуальна</b> — порахувати менеджеру` + (штор ? ` · штор: ${штор}` : '')
       : (lead.total ? `Сума: <b>${цілі(lead.total)} грн</b>` + (штор ? ` · штор: ${штор}` : '') : null),
+    lead.discount ? `Знижка за кількість: −${lead.discount.pct}%` +
+      (lead.discount.full ? ` (без знижки ${цілі(lead.discount.full)} грн)` : '') : null,
     lead.kind || lead.source ? html(lead.kind || lead.source) : null,
     lead.pay ? 'Оплата: ' + (lead.pay === 'half' ? '50% + 50%' : '100% передоплата') : null,
     '',
@@ -234,6 +243,8 @@ export default async function handler(req, res) {
 
     page:   clean(body.page, 120),
     total:  Math.round(Number(body.total) || 0),
+    // Quantity discount the visitor saw (already in total): {pct, blinds, full}.
+    discount: знижка(body.discount),
 
     individual: !!body.individual,
 

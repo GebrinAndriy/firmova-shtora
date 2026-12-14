@@ -817,7 +817,7 @@ function renderCart(){
       if(e.target === row && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pvShow(i, row, true); }
     };
   });
-  $('#kvTotal').innerHTML = priceTag(cartSum(), true, cartOld());
+  $('#kvTotal').innerHTML = priceTag(cartFull(), false, 0);
   $('#kvCount').textContent = cart.length;
 
   const note = $('#kvCartIndivNote');
@@ -825,16 +825,45 @@ function renderCart(){
   syncPay();
 }
 
-const cartSum = () => {
+// Blinds in the cart: a window with two blinds counts as two.
+const cartBlinds = () => cart.reduce((n, c) =>
+  n + (Array.isArray(c.blinds) && c.blinds.length ? c.blinds.length : (Number(c.count) || 1)), 0);
+// Quantity discount (admin, «Ціни» → «Знижка за кількість штор»): % off the whole order.
+const qtyPct = () => window.fshQtyPct ? window.fshQtyPct(cartBlinds()) : 0;
+// The order before the quantity discount.
+const cartFull = () => {
   let sum = 0;
   for(const c of cart){ const p = priceWin(c); if(p === null) return null; sum += p; }
   return sum;
 };
-const cartOld = () => {
-  let sum = 0;
-  for(const c of cart){ const p = oldWin(c); if(p === null) return null; sum += p; }
-  return sum;
+// What the visitor pays: the order with the quantity discount (null = a manager prices it).
+const cartSum = () => {
+  const full = cartFull();
+  if(full === null) return null;
+  const pct = qtyPct();
+  return pct ? Math.round(full * (1 - pct / 100)) : full;
 };
+// «штору / штори / штор» after a number (accusative: «ще 1 штору», «за 3 штори», «за 5 штор»).
+const шторN = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'штору'
+  : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'штори' : 'штор');
+
+function syncQty(){
+  const n = cartBlinds(), pct = qtyPct(), full = cartFull(), sum = cartSum();
+  const row = $('#kvDiscRow');
+  if(row){
+    row.hidden = !pct;
+    const lab = $('#kvDiscLab'), val = $('#kvDisc');
+    if(lab) lab.textContent = 'Знижка за ' + шторN(n) + ' −' + pct + '%';
+    if(val) val.textContent = full === null ? '−' + pct + '%' : '−' + money(full - sum);
+  }
+  const rest = $('#kvRest');
+  if(rest){
+    const next = cart.length && window.fshQtyNext ? window.fshQtyNext(n) : null;
+    rest.textContent = next
+      ? 'Додайте ще ' + шторN(next.n - n) + ' — і знижка на все замовлення буде −' + next.pct + '%.'
+      : '';
+  }
+}
 
 let priceObserver;
 let priceSeen = false;
@@ -843,8 +872,8 @@ function syncPay(){
   const put = (sel, v) => { const e = $(sel); if(e) e.textContent = v; };
   put('#kvNowLab', total === null ? 'Ціна' : 'Ціна');
   const price = $('#kvNow');
-  if(price) price.innerHTML = priceTag(total, true, cartOld());
-  put('#kvRest', '');
+  if(price) price.innerHTML = priceTag(total, true, cartFull());
+  syncQty();
   put('#kvGoSum', cart.length ? (total === null ? 'за розрахунком менеджера' : money(total)) : '');
 
   priceObserver?.disconnect();
@@ -1203,12 +1232,15 @@ function showThanks(title, text){
 
 function send(extra){
   const totalSum = cartSum();
+  const pct = qtyPct();
   const payload = Object.assign({
     source:'Квіз-калькулятор',
 
     utm: window.fshUtm ? window.fshUtm() : {},
     total: totalSum,
     individual: totalSum === null,
+    // The quantity discount already taken off `total` (full = the order before it).
+    discount: pct ? { pct, blinds: cartBlinds(), full: cartFull() } : null,
     windows: cart.map((c,i)=>{
       const bl = Array.isArray(c.blinds) && c.blinds.length
         ? c.blinds : [{ fabric:c.fabric, w:c.w, h:c.h }];

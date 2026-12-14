@@ -580,13 +580,12 @@ setTimeout(()=>{ if(spy) spy(); mnavScroll(); }, 200);
 
   const wins = document.getElementById('priceWins');
 
+  // The promo bar and the hero badges advertise the quantity discount («до −30%»); fabric
+  // discounts are off, so no crossed-out prices (mult 0).
   function promoNow(){
-    const p = CFG.promo || {};
-    const pct = Number(p.percent);
-    const on = !!p.on;
-    const mult = on ? (pct > 0 && pct < 100 ? 1/(1 - pct/100) : (Number(p.multiplier) || 0)) : 0;
-    const label = p.label || (pct > 0 ? '−' + Math.round(pct) + '%' : '−50%');
-    return { on, mult, label };
+    const tiers = window.fshQtyTiers ? window.fshQtyTiers() : [];
+    const top = tiers.length ? Math.max(...tiers.map(t => t.pct)) : 0;
+    return { on: top > 0, mult: 0, label: top ? 'до −' + top + '%' : '' };
   }
   function paintPrice(el, mult, fromPrefix){
     const now = Number(el.getAttribute('data-now')) || 0;
@@ -645,7 +644,7 @@ setTimeout(()=>{ if(spy) spy(); mnavScroll(); }, 200);
 
     const bar = document.getElementById('promo');
     if(bar) bar.style.display = on ? '' : 'none';
-    document.querySelectorAll('.rhero-eyeb').forEach(el => { el.style.display = on ? '' : 'none'; });
+    document.querySelectorAll('.rhero-eyeb,.eyeb2').forEach(el => { el.style.display = on ? '' : 'none'; });
 
     document.querySelectorAll('#fabStrip .fab-badge').forEach(b => {
       const l = labelOf(b.getAttribute('data-fab'));

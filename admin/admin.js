@@ -586,6 +586,33 @@ function tierRow(t, i) {
   '</div>';
 }
 
+function qtyRow(t, i) {
+  return '<div class="row row--qty" data-qi="' + i + '">' +
+    '<input type="number" min="2" max="50" step="1" data-path="qtyDiscount.tiers.' + i + '.n" value="' + esc(t.n == null ? '' : t.n) + '">' +
+    '<input type="number" min="1" max="95" step="1" data-path="qtyDiscount.tiers.' + i + '.pct" value="' + esc(t.pct == null ? '' : t.pct) + '">' +
+    '<button class="del" type="button" data-delqty="' + i + '" aria-label="Видалити рівень знижки">×</button>' +
+  '</div>';
+}
+
+// Quantity discount: from N blinds in the order, P% off the whole order.
+function qtyCard() {
+  if (!draft.qtyDiscount)
+    draft.qtyDiscount = JSON.parse(JSON.stringify((typeof CFG !== 'undefined' && CFG.qtyDiscount) || { on: true, tiers: [] }));
+  const Q = draft.qtyDiscount;
+  Q.tiers = Array.isArray(Q.tiers) ? Q.tiers : [];
+  return '<div class="card"><h3>Знижка за кількість штор</h3>' +
+    '<p class="hint">Знижка на <b>все замовлення</b>, коли в кошику кілька штор (вікно з двома шторами — це дві). ' +
+    'Діє найбільший рівень, до якого дійшли: з рівнями 2 → 10%, 3 → 20%, 4 → 30% за 5 штор теж буде 30%. ' +
+    'У кошику показується рядок «Знижка за 3 штори −20%» і підказка, скільки штор додати до наступного рівня. ' +
+    'Сума в заявці й у Telegram — уже зі знижкою.</p>' +
+    '<label class="flag" style="margin-bottom:12px"><input type="checkbox" data-path="qtyDiscount.on"' +
+      (Q.on ? ' checked' : '') + '><span>Знижка діє</span></label>' +
+    '<div class="rows-head rows-head--qty"><span>Від скількох штор</span><span>Знижка, %</span><span></span></div>' +
+    '<div class="rows" id="qtyRows">' + Q.tiers.map((t, i) => qtyRow(t, i)).join('') + '</div>' +
+    '<button class="btn btn-o" type="button" id="addQty" style="margin-top:10px">Додати рівень</button>' +
+  '</div>';
+}
+
 function нормалізуватиТарифи(tiers) {
   if (!Array.isArray(tiers)) return;
   tiers.forEach(t => {
@@ -736,16 +763,7 @@ function renderPrices() {
   const S = draft.systems || {};
   const box = $('#pricesBox');
   box.innerHTML =
-    '<div class="card"><h3>Акція (знижка)</h3>' +
-      '<p class="hint">Реальна ціна не змінюється — поруч показується перекреслена, ' +
-      'більша, і напис «−NN%». Так виглядає знижка в калькуляторі, кошику й на картках ' +
-      'тканин. Зніміть прапорець, коли акція скінчиться.</p>' +
-      '<label class="flag" style="margin-bottom:12px"><input type="checkbox" data-path="promo.on"' +
-        (draft.promo && draft.promo.on ? ' checked' : '') + '><span>Показувати знижку на сайті</span></label>' +
-      '<div class="grid">' +
-        field('Розмір знижки, %', 'promo.percent', draft.promo ? draft.promo.percent : 50,
-          { type: 'number', min: 1, max: 95, hint: 'Напр. 50 — ціна поруч буде вдвічі більшою, перекресленою' }) +
-      '</div></div>' +
+    qtyCard() +
 
     formulaCard() +
 
@@ -770,6 +788,18 @@ function renderPrices() {
           draft.production ? draft.production.public : '') +
       '</div></div>';
   bind(box);
+
+  const addQ = $('#addQty');
+  if (addQ) addQ.onclick = () => {
+    const ts = draft.qtyDiscount.tiers;
+    const last = ts[ts.length - 1] || { n: 1, pct: 0 };
+    ts.push({ n: (+last.n || 1) + 1, pct: Math.min(95, (+last.pct || 0) + 10) });
+    markDirty(); renderPrices();
+  };
+  box.querySelectorAll('[data-delqty]').forEach(b => b.onclick = () => {
+    draft.qtyDiscount.tiers.splice(+b.dataset.delqty, 1);
+    markDirty(); renderPrices();
+  });
 
   const addT = $('#addTier');
   if (addT) addT.onclick = () => {
@@ -872,15 +902,12 @@ function renderFabrics() {
   const box = $('#fabricsBox');
 
   const isRoller = лінія === 'roller';
-  const поле = isRoller ? 'promo' : ЛІНІЇ[лінія].поле;
-  const загальна = draft.promo && draft.promo.on && Number(draft.promo.percent) > 0
-    ? Math.round(Number(draft.promo.percent)) : 0;
-  const colHead = isRoller ? 'Знижка, %' : 'Ціна, грн за м²';
+  const поле = isRoller ? '' : ЛІНІЇ[лінія].поле;
+  const colHead = isRoller ? '' : 'Ціна, грн за м²';
   const hint = isRoller
     ? 'Ціна рулонної рахується за формулою (Ціни → Формула), дорожчій тканині можна дати окремий тариф. ' +
-      'Тут — <b>знижка окремої тканини</b>: вона перебиває загальну акцію (Ціни → Акція, зараз ' +
-      (загальна ? '<b>−' + загальна + '%</b>' : 'вимкнена') + '). Порожньо — діє загальна, ' +
-      '<b>0</b> — для цієї тканини без знижки. Натисніть на квадрат, щоб завантажити фото тканини.'
+      'Знижок на окремі тканини зараз немає — замість них знижка за кількість штор (Ціни). ' +
+      'Натисніть на квадрат, щоб завантажити фото тканини.'
     : 'Показана ціна для лінійки «' + esc(ЛІНІЇ[лінія].назва) + '». Каталог тканин спільний, а ціна в кожної ' +
       'лінійки своя — другу видно в перемикачі ліворуч. Натисніть на квадрат, щоб завантажити фото тканини.';
   box.innerHTML =
@@ -902,9 +929,7 @@ function renderFabrics() {
           '</span>' +
           (isRoller
 
-            ? '<input type="number" min="0" max="95" step="1" data-fabpromo="' + i + '" value="' +
-                esc(f.promo == null ? '' : f.promo) + '" placeholder="' +
-                (загальна ? 'загальна −' + загальна + '%' : 'без знижки') + '">'
+            ? '<span></span>'
             : '<input type="number" min="0" data-path="fabrics.' + i + '.' + поле + '" value="' +
                 esc(f[поле] == null ? '' : f[поле]) + '">') +
 
@@ -916,21 +941,6 @@ function renderFabrics() {
     '</div>';
 
   bind(box);
-
-  box.querySelectorAll('[data-fabpromo]').forEach(inp => inp.addEventListener('input', () => {
-    const f = draft.fabrics[+inp.dataset.fabpromo];
-    if (!f) return;
-    const v = inp.value.trim();
-    const n = Number(v);
-    const bad = v !== '' && !(isFinite(n) && n >= 0 && n <= 95);
-    inp.style.borderColor = bad ? 'var(--err)' : '';
-    if (bad) { inp.setAttribute('aria-invalid', 'true'); return; }
-    inp.removeAttribute('aria-invalid');
-    if (v === '') delete f.promo; else f.promo = Math.round(n);
-
-    delete f.add;
-    markDirty();
-  }));
 
   box.querySelectorAll('[data-fabimg]').forEach(inp => {
     inp.addEventListener('change', async () => {
@@ -1519,6 +1529,9 @@ function leadDetail(l) {
       факт('Фіксація знижки', l.hold ? l.hold + ' ' + скільки(l.hold, 'день', 'дні', 'днів') : '') +
       факт('Разом', l.individual ? 'індивідуальна — порахувати менеджеру'
                                   : (l.total ? грн(l.total) + ' грн' : '')) +
+      факт('Знижка за кількість', l.discount && l.discount.pct
+        ? '−' + l.discount.pct + '% за ' + (l.discount.blinds || '') + ' ' + скільки(l.discount.blinds || 0, 'штору', 'штори', 'штор') +
+          (l.discount.full ? ', без знижки ' + грн(l.discount.full) + ' грн' : '') : '') +
       факт('Сторінка', l.page) +
       факт('Номер', l.id) +
     '</div>' +

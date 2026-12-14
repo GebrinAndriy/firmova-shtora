@@ -196,7 +196,7 @@ test('only a visible numerical price is recorded once, after consent', () => {
   const context = {
     window, document: { addEventListener() {} }, localStorage: { getItem: () => 'all' },
     $: selector => ({ '#kvNow': price, '#kvGoSum': buttonPrice }[selector] || null),
-    cart: [{}], cartSum: () => total, cartOld: () => 800,
+    cart: [{}], cartSum: () => total, cartFull: () => 800, syncQty() {},
     priceTag: () => String(total), money: String,
     IntersectionObserver: class {
       constructor(callback) { notify = callback; }

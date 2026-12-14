@@ -202,3 +202,14 @@ test('the lead keeps the payment choice, and drops anything else', async () => {
   assertSaved(await submit({ ...body, rid: 'оплата-2', pay: 'card' }));
   assert.equal(JSON.parse(leads[0]).pay, '');
 });
+
+test('the quantity discount is kept with the lead', async () => {
+  const saved = await submit({ ...body, total: 2160, discount: { pct: 20, blinds: 3, full: 2700 } });
+  assertSaved(saved);
+  assert.deepEqual(JSON.parse(leads[0]).discount, { pct: 20, blinds: 3, full: 2700 });
+});
+
+test('a lead without a usable discount stores none', async () => {
+  assertSaved(await submit({ ...body, discount: { pct: 0, blinds: 1 } }));
+  assert.equal(JSON.parse(leads[0]).discount, null);
+});
