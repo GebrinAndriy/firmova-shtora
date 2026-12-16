@@ -856,12 +856,21 @@ function syncQty(){
     if(lab) lab.textContent = 'Знижка за ' + шторN(n) + ' −' + pct + '%';
     if(val) val.textContent = full === null ? '−' + pct + '%' : '−' + money(full - sum);
   }
+  // The next tier and the «add a blind» button sit together under the price; while they are
+  // shown, the separate «+ Додати ще штору» link below is hidden so there is one way to add.
   const rest = $('#kvRest');
   if(rest){
     const next = cart.length && window.fshQtyNext ? window.fshQtyNext(n) : null;
-    rest.textContent = next
-      ? 'Додайте ще ' + шторN(next.n - n) + ' — і знижка на все замовлення буде −' + next.pct + '%.'
+    const k = next ? next.n - n : 0;
+    rest.innerHTML = next
+      ? '<span>Ще <b>' + k + ' ' + (k % 10 === 1 && k % 100 !== 11 ? 'штора' : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 10 || k % 100 >= 20) ? 'штори' : 'штор') +
+        '</b> — знижка <b>−' + next.pct + '%</b></span>' +
+        '<button type="button" class="ck-rest-add" aria-label="Додати ще штору">+ Додати</button>'
       : '';
+    const add = rest.querySelector('.ck-rest-add');
+    if(add) add.onclick = () => openQuiz(true);
+    const old = $('#kvAddWin');
+    if(old) old.hidden = !!next;
   }
 }
 
