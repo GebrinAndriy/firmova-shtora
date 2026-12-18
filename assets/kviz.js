@@ -773,11 +773,11 @@ function renderCart(){
 
     const bl = Array.isArray(c.blinds) && c.blinds.length
       ? c.blinds : [{ fabric:c.fabric, w:c.w, h:c.h }];
-    const extra = CFG.productExtraW || 0;
     const fabNames = [...new Set(bl.map(b=>(CFG.fabrics.find(f=>f.id===b.fabric)||{}).name).filter(Boolean))];
     const same = bl.every(b=>b.w === bl[0].w && b.h === bl[0].h);
+    // The size the visitor typed (the fabric), not the product width with the mechanism.
     const sizeTxt = same
-      ? ('виріб ' + (bl[0].w + extra) + ' × ' + bl[0].h + ' см')
+      ? (bl[0].w + ' × ' + bl[0].h + ' см')
       : 'розміри різні';
 
     const n = bl.length;
@@ -912,7 +912,6 @@ function pvShow(i, row, modal){
   if(!c || !pv) return;
   const bl = Array.isArray(c.blinds) && c.blinds.length
     ? c.blinds : [{ fabric:c.fabric, w:c.w, h:c.h }];
-  const extra = CFG.productExtraW || 0;
   const view = $('#kvPvView');
   view.classList.toggle('multi', bl.length > 1);
   view.innerHTML = bl.map(b =>
@@ -922,8 +921,7 @@ function pvShow(i, row, modal){
   $('#kvPvCap').innerHTML =
     '<b>' + (bl.length > 1 ? 'Вікно ' + (i+1) : (f.name || 'Штора')) + '</b>' +
     '<span>' + (bl.length > 1 ? bl.length + ' штори'
-      : (f.transmission || '') + ' · тканина ' + bl[0].w + ' × ' + bl[0].h + ' см, виріб ' +
-        (bl[0].w + extra) + ' см') + '</span>' +
+      : (f.transmission || '') + ' · ' + bl[0].w + ' × ' + bl[0].h + ' см') + '</span>' +
     '<span class="kv-pv-pr">' + priceTag(p, false, oldWin(c)) + '</span>';
   pv.classList.toggle('modal', !!modal);
   pv.hidden = false;
